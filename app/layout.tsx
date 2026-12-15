@@ -102,7 +102,15 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <link rel="preload" href={`${assetBasePath}/fonts/newsreader-500-italic.woff2`} as="font" type="font/woff2" crossOrigin="anonymous" />
         <style id="kreluna-global-styles" dangerouslySetInnerHTML={{ __html: globalStyles }} />
         {!isFront && <link rel="stylesheet" href="/prisma/inner-v1.css"/>}
-        {isFront && <script dangerouslySetInnerHTML={{__html:"try{if(!localStorage.getItem('kreluna-cookie-choice'))document.documentElement.dataset.prConsent='pending'}catch{}"}} />}
+        {isFront && <script dangerouslySetInnerHTML={{__html:`
+          try {
+            if (!localStorage.getItem('kreluna-cookie-choice')) document.documentElement.dataset.prConsent='pending';
+          } catch {}
+          if (!location.hash && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+            document.documentElement.dataset.prInit='';
+            setTimeout(() => delete document.documentElement.dataset.prInit, 1600);
+          }
+        `}} />}
         {isFront && <style id="prisma-styles" dangerouslySetInnerHTML={{ __html: prismaStyles }} />}
         <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
         <link rel="stylesheet" href="/prisma/chapters.css"/>

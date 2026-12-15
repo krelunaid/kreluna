@@ -42,12 +42,6 @@ export function buildSet(id){
    r(1+width*.86,1+width,-.004,-.004,2,brightness*.62);
   });
  }
- function polygon(n,r,angle,ratio=1){
-  return Array.from({length:n},(_,i)=>{
-   const s=i%2?r*ratio:r,a=angle+TAU*i/n;
-   return [s*Math.cos(a),s*Math.sin(a)];
-  });
- }
  function billboard(x,y,z,w,h,t,sign=false){
   wall(x,y,z+.04,w+.27,h+.27,1,.8,t);
   wall(x,y,z+.02,w+.07,h+.07,2,1.3,t);
@@ -348,7 +342,9 @@ void main(){
 export function journey(gl,program,geometry,palette){
  const shader=program(gl,vertex,fragment),{p,u}=shader,sets=[],images=[];
  const signs=[];
- const paths=['/citybeam-hero-1200.webp','/cosmora-hero.jpg','/velvet-table/night-1200.webp'];
+ const small=matchMedia('(max-width:760px),(max-aspect-ratio:4/5)').matches;
+ const paths=small?['/citybeam-hero-640.webp','/cosmora-hero-mobile.jpg','/velvet-table/night-640.webp']:
+   ['/citybeam-hero-1200.webp','/cosmora-hero.jpg','/velvet-table/night-1200.webp'];
  let disposed=false;
  const blank=gl.createTexture();
  gl.bindTexture(gl.TEXTURE_2D,blank);
@@ -358,6 +354,7 @@ export function journey(gl,program,geometry,palette){
   if(images[i]||!paths[i])return;
   const img=new Image();
   images[i]=img;
+  img.decoding='async';
   img.onload=()=>{
    if(disposed||gl.isContextLost())return;
    const texture=gl.createTexture();

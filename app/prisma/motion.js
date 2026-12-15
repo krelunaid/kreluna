@@ -65,6 +65,7 @@ export function mount(root,shared){
   function tick(now){
     frame=0;
     if(document.hidden||still())return;
+    if(scrollFrame){cancelAnimationFrame(scrollFrame);paintScroll()}
     const gap=now-last,dt=last?Math.min(.045,gap/1000):.017;
     last=now;
     const chase=1-Math.exp(-dt*7),follow=1-Math.exp(-dt*15);
@@ -83,12 +84,12 @@ export function mount(root,shared){
       pitch+=(clamp(v,-1,1)*.19*active-pitch)*chase;
       yaw+=(clamp(u,-1,1)*.31*active-yaw)*chase;
       energy+=((shared.sound?.sample()||0)-energy)*follow;
-      opening*=Math.exp(-dt*5.2);
+      opening*=Math.exp(-dt*9);
       burst*=Math.exp(-dt*2.7);
       const gapToPage=book.progress-position;
       if(subject!==shared.index){subject=shared.index;dx=0;dy=0}
       if(Math.abs(gapToPage)>1.05||!ready)position=book.progress;
-      else position+=gapToPage*(1-Math.exp(-dt*20));
+      else position+=gapToPage*(1-Math.exp(-dt*38));
       if(Math.abs(position-book.progress)<.00075)position=book.progress;
       const base=Math.floor(position),a=route[base],b=route[Math.min(base+1,route.length-1)];
       const t=position-base;
@@ -122,9 +123,9 @@ export function mount(root,shared){
         },140);
       }
       if(warm===-1&&t>0)warm=0;
-      if(gap>25 && gap<120)bad++;
-      if(++samples===100){
-        if(bad>36 && quality>.55){
+      if(gap>25 && gap<240)bad++;
+      if(++samples===40){
+        if(bad>13 && quality>.55){
           quality=.52; sizeCanvas();
           smoke?.reset();smoke=null;
         }
@@ -222,7 +223,7 @@ export function mount(root,shared){
   try{
     if(!sessionStorage.getItem('kreluna-intro')&&!still()&&!scrollY)opening=1;
     sessionStorage.setItem('kreluna-intro','seen');
-  }catch{}
+  }catch{ /* Session storage may be disabled. */ }
   init();
   shared.engine={
     jump:book.go,stepBy:book.stepBy,

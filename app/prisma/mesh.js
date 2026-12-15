@@ -88,14 +88,29 @@ function resample(points,count=128){
 }
 
 export function makeMesh(index,matched=false) {
-  const data=[];
   const shapes=silhouette(index);
   const parts=matched?3:shapes.length;
+  const contours=shapes.map(shape=>matched?resample(rounded(shape)):rounded(shape));
+  // Two sides, 20 quads and one face triangle per sample, seven floats per vertex.
+  const stride=2*(20*6+3)*7;
+  const count=matched?parts*contours[0].length:contours.reduce((n,loop)=>n+loop.length,0);
+  const data=new Float32Array(count*stride);
+  let cursor=0;
+  function vertex(v,mat){
+    for(let i=0;i<6;i++)data[cursor++]=v[i];
+    data[cursor++]=mat;
+  }
   for(let slot=0;slot<parts;slot++){
     const part=Math.min(slot,shapes.length-1);
     const shape=shapes[part];
-    const points=rounded(shape);
-    const loop=matched?resample(points):points;
+    const loop=contours[part];
+    if(slot!==part){
+      // Reuse the last contour for equal-length morph buffers without rebuilding it.
+      const size=loop.length*stride;
+      data.copyWithin(cursor,cursor-size,cursor);
+      cursor+=size;
+      continue;
+    }
     for(const sign of [-1,1]) {
       const layers=[
         [0,.025,1,0,1],[.055,.025,1,0,1],[.061,.022,.7,.7,1],
@@ -112,7 +127,8 @@ export function makeMesh(index,matched=false) {
         for(let i=0;i<loop.length;i++){
           const k=(i+1)%loop.length, mat=layers[j][4];
           const A=ring[j-1][i],B=ring[j-1][k],C=ring[j][i],D=ring[j][k];
-          data.push(...A,mat,...B,mat,...C,mat,...C,mat,...B,mat,...D,mat);
+          vertex(A,mat);vertex(B,mat);vertex(C,mat);
+          vertex(C,mat);vertex(B,mat);vertex(D,mat);
         }
       }
       const face=ring.at(-1),cx=index===1 ? (shape[0][0]+shape[1][0])/2 : 0;
@@ -123,8 +139,8 @@ export function makeMesh(index,matched=false) {
         7:[[-.78,0],[.78,0]]
       };
       const center=[...(focus[index]?.[part]||[cx,index===3 ? -.61 : 0]),.229*sign,0,0,sign];
-      face.forEach((v,i)=>data.push(...center,3,...v,3,...face[(i+1)%face.length],3));
+      face.forEach((v,i)=>{vertex(center,3);vertex(v,3);vertex(face[(i+1)%face.length],3)});
     }
   }
-  return new Float32Array(data);
+  return data;
 }
