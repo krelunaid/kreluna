@@ -1,3 +1,4 @@
+import {createPlayhead,travelCurve} from './playhead.js';
 import {route} from './story-copy';
 
 const clamp=(v,lo,hi)=>Math.max(lo,Math.min(v,hi));
@@ -13,13 +14,15 @@ export function sequence(root,shared,on,still,resize){
  const footer=root.querySelector('footer');
  const copy=hero.querySelector('.pr-copy'),up=hero.querySelector('.pr-up');
  const segments=[...hero.querySelectorAll('.pr-scenes button')];
+ const playhead=createPlayhead(max);
+ let target=0;
  let height=0,viewport=0,story=false,disposed=false,syncFrame=0,position=0;
  let lastStep=-1000,keyTarget=0,initial=true,travelFrame=0;
  let previous=-1,previousTone=-1;
  let settleTimer=0,touching=false,direction=0,previousY=scrollY,manual=false;
  function measure(){
-   viewport=hero.offsetHeight;
-   height=(track.offsetHeight-viewport)/max;
+   viewport=hero.getBoundingClientRect().height;
+   height=(track.getBoundingClientRect().height-viewport)/max;
    const banner=document.querySelector('.cookie-banner:not([hidden])');
    const gap=banner?Math.max(0,innerHeight-banner.getBoundingClientRect().top):0;
    hero.style.setProperty('--consent-space',Math.round(gap)+'px');
@@ -28,10 +31,9 @@ export function sequence(root,shared,on,still,resize){
  function offset(){
    if(!story||!height)return 0;
    const cursor=clamp(scrollY/height,0,max);
-   // Keep the text readable for a short interval on either side of each stop.
-   const scene=Math.floor(cursor),start=scene===0?0:.09;
-   const t=clamp((cursor-scene-start)/(.91-start),0,1);
-   return scene+t*(.74+.26*t*(3-2*t));
+   // scrollTo rounds CSS pixels. Land exactly on each resting mesh.
+   const stop=Math.round(cursor);
+   return Math.abs(cursor-stop)*height<1 ? stop : cursor;
  }
  function interrupt(){
    clearTimeout(settleTimer);
@@ -47,11 +49,11 @@ export function sequence(root,shared,on,still,resize){
    const from=scrollY,dy=y-from;
    const move=top=>window.scrollTo({top,behavior:'instant'});
    if(instant||still()||Math.abs(dy)<2){move(y);return}
-   const duration=clamp(680*Math.abs(dy/height),165,1020);
+   const duration=clamp(530*Math.abs(dy/height),180,1150);
    const start=performance.now();
    function advance(now){
     const t=clamp((now-start)/duration,0,1);
-    move(from+dy*t*(.64+.36*t*(3-2*t)));
+    move(from+dy*travelCurve(t));
     travelFrame=t<1?requestAnimationFrame(advance):0;
    }
    travelFrame=requestAnimationFrame(advance);
@@ -84,20 +86,31 @@ export function sequence(root,shared,on,still,resize){
     }else{
      anchor.scrollIntoView({block:'start',behavior:'instant'});
     }
-    position=offset();previous=-1;
-    update();resize();
+    update(true);resize();
     initial=false;
    });
  }
  function update(force=false){
    if(!story||height<=0)return;
-   position=offset();
+   target=offset();
    const end=scrollY>height*max+viewport*.21;
    root.classList.toggle('pr-at-end',end);
-   if(!force&&Math.abs(position-previous)<.00001)return;
+   if(force||still()||root.classList.contains('pr-static')){
+     paint(playhead.reset(target),force);
+   }
+ }
+ function advance(dt){
+   paint(playhead.advance(target,dt));
+   return position;
+ }
+ function paint(value,force=false){
+   position=value;
+   if(!force&&position===previous)return;
+   const last=previous;
    previous=position;
    const page=Math.round(position);
-   const dy=still()||root.classList.contains('pr-static')?0:position-page;
+   const fixed=still()||root.classList.contains('pr-static');
+   const dy=fixed?0:position-page;
    const delta=clamp((Math.abs(dy)-.032)/.205,0,1);
    const fade=1-delta*delta*(3-2*delta);
    hero.toggleAttribute('data-flying',fade<.08);
@@ -105,7 +118,8 @@ export function sequence(root,shared,on,still,resize){
    hero.toggleAttribute('data-start',position<=.001);
    up.disabled=position<=.001;
    segments.forEach((button,k)=>{
-    const part=still()?Number(page>=k):clamp(position+1-k,0,1);
+    const part=fixed?Number(page>=k):clamp(position+1-k,0,1);
+    if(!force&&last>=0&&part===(fixed?Number(Math.round(last)>=k):clamp(last+1-k,0,1)))return;
     button.style.setProperty('--played',(part*100).toFixed(2)+'%');
    });
    hero.style.setProperty('--travel',String(dy));
@@ -114,9 +128,10 @@ export function sequence(root,shared,on,still,resize){
    frames.forEach((frame,k)=>{
     const delta=position-k-1;
     const visibility=Math.max(0,1-Math.abs(delta)*1.16);
-    if(visibility>0)frame.dataset.loaded='';
-    frame.style.opacity=String(still()?Number(k+1===page):visibility);
-    frame.style.transform=still()?'none':'scale('+(1.015+Math.abs(delta)*.74)+')';
+    if(!force&&!visibility&&Math.abs(last-k-1)>=1)return;
+    if(visibility>0&&!frame.hasAttribute('data-loaded'))frame.dataset.loaded='';
+    frame.style.opacity=String(fixed?Number(k+1===page):visibility);
+    frame.style.transform=fixed?'none':'scale('+(1.015+Math.abs(delta)*.74)+')';
    });
    choose(page);
  }
@@ -135,7 +150,7 @@ export function sequence(root,shared,on,still,resize){
    if(!manual)previousY=scrollY;
    interrupt();manual=true;direction=dir;
  }
- function settle(){
+ function settle(delay=145){
    clearTimeout(settleTimer);
    if(!manual||!story||touching||still()||!height||travelFrame)return;
    // Finish a short swipe only after native inertia has stopped. A new
@@ -148,10 +163,11 @@ export function sequence(root,shared,on,still,resize){
      const target=part<.145||part>.855?Math.round(cursor):
        direction>0?Math.ceil(cursor):Math.floor(cursor);
      go(target);
-   },135);
+   },delay);
  }
  on(window,'wheel',e=>{
    if(!e.ctrlKey&&Math.abs(e.deltaY)>Math.abs(e.deltaX)){
+     contact?.abort();contact=null;touching=false;
      gesture(Math.sign(e.deltaY));settle();
    }
  },{passive:true});
@@ -173,7 +189,13 @@ export function sequence(root,shared,on,still,resize){
      e.target.addEventListener(event,endTouch,{passive:true,signal:contact.signal});
    }
  },{passive:true});
- on(document,'scrollend',()=>{if(touching&&manual)endTouch()},{passive:true});
+ on(document,'scrollend',()=>{
+   if(!manual)return;
+   if(touching)endTouch();
+   // After native momentum, no need to wait for the full quiet-period
+   // fallback. Leave wheel streams and browsers without scrollend alone.
+   if(contact&&manual&&direction)settle(55);
+ },{passive:true});
  on(window,'scroll',()=>{
    if(!manual)return;
    if(scrollY!==previousY)direction=Math.sign(scrollY-previousY);
@@ -213,7 +235,7 @@ export function sequence(root,shared,on,still,resize){
  });
  consent();sync();
  return {
-  update,go,measure,stepBy,interrupt,
+  update,advance,go,measure,stepBy,interrupt,
   get enabled(){return story},
   get progress(){return position},
   destroy(){disposed=true;contact?.abort();interrupt();mutation.disconnect();observer.disconnect();cancelAnimationFrame(syncFrame);root.classList.remove('pr-story','pr-detail','pr-at-end')}

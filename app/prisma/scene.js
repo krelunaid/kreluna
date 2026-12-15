@@ -39,12 +39,13 @@ function orbitData(){
 export const palette=[[.74,.99,.23],[.41,.84,1],[.89,.57,1],[1,.64,.31],[.73,1,.33],[.68,.94,.46],[.61,.98,.46],[.50,1,.7]];
 
 const tracks=[[0,0,0],[.88,.5,.5],[-.82,1.,2.],[-.35,-.3,1.],[.12,.8,1.],[-.76,-.8,1.],[.44,-.92,.1],[1.28,.6,1.8]];
-export function createScene(canvas,sequence=false) {
+export function createScene(canvas,sequence=false,samples=128) {
   const gl=canvas.getContext('webgl2',{alpha:true,antialias:true,premultipliedAlpha:true,powerPreference:'low-power'});
   if(!gl) return null;
   const surface=program(gl,surfaceVS,surfaceFS);
   const orbit=program(gl,orbitVS,orbitFS);
   const meshes=[],buffers=[];
+  const morphInputs=['nextPos','nextNormal'].map((name,i)=>[gl.getAttribLocation(surface.p,name),i*12]);
   function geometry(program,data,attributes,stride) {
     const vao=gl.createVertexArray(),buffer=gl.createBuffer();
     gl.bindVertexArray(vao);
@@ -62,7 +63,7 @@ export function createScene(canvas,sequence=false) {
     return {vao,buffer,count:data.length/stride};
   }
   const field=geometry(orbit,orbitData(),[['seed',4]],4);
-  const prepare=(i)=>meshes[i]??=geometry(surface,makeMesh(i,sequence),[['pos',3],['normal',3],['material',1]],7);
+  const prepare=(i)=>meshes[i]??=geometry(surface,makeMesh(i,sequence,samples),[['pos',3],['normal',3],['material',1]],7);
   prepare(0);
   const flight=sequence?journey(gl,program,geometry,palette):null;
   return {
@@ -70,14 +71,13 @@ export function createScene(canvas,sequence=false) {
     preload:(step,index)=>{flight?.prepare(step);prepare(index)},
     render({id=0,t=0,index=0,next=index,morph=0,x=0,y=0,size=270,dpr=1,time=0,amp=0,opening=0,turn=[.31,.55,-.22],scroll=0,pointer=[0,0,0],burst=0,quality=1}={}){
       const {width:w,height:h}=canvas;
-      const model=prepare(index),target=prepare(next);
+      const model=prepare(index),target=morph===0?model:prepare(next);
       const mixTable=table=>table[index].map((v,i)=>v+(table[next][i]-v)*morph);
       const color=mixTable(palette);
       if(model.next!==target){
         gl.bindVertexArray(model.vao);
         gl.bindBuffer(gl.ARRAY_BUFFER,target.buffer);
-        for(const [name,offset] of [['nextPos',0],['nextNormal',12]]){
-          const location=gl.getAttribLocation(surface.p,name);
+        for(const [location,offset] of morphInputs){
           gl.enableVertexAttribArray(location);
           gl.vertexAttribPointer(location,3,gl.FLOAT,false,28,offset);
         }
@@ -104,7 +104,7 @@ export function createScene(canvas,sequence=false) {
       const inside=flight&&t>=.365;
       if(inside){
         flight.draw(pass);
-        if(t<=.60)return;
+        if(t<=.54)return;
         gl.clear(gl.DEPTH_BUFFER_BIT);
       }
       bind(surface,model);
@@ -113,6 +113,9 @@ export function createScene(canvas,sequence=false) {
       gl.drawArrays(gl.TRIANGLES,0,count);
       bind(orbit,field);
       gl.uniform1f(orbit.u.pointScale,dpr*Math.min(1.35,Math.max(.83,size/290)));
+      // Fade the points in with the emerging surface instead of drawing
+      // thousands of full-size particles at a single pixel on entry.
+      gl.uniform1f(orbit.u.visibility,inside?Math.min(1,(t-.54)/.15):1);
       gl.uniform1f(orbit.u.burst,burst);
       gl.uniform3fv(orbit.u.pointer,pointer);
       gl.depthMask(false);

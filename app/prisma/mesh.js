@@ -87,10 +87,10 @@ function resample(points,count=128){
   return result;
 }
 
-export function makeMesh(index,matched=false) {
+export function makeMesh(index,matched=false,samples=128) {
   const shapes=silhouette(index);
   const parts=matched?3:shapes.length;
-  const contours=shapes.map(shape=>matched?resample(rounded(shape)):rounded(shape));
+  const contours=shapes.map(shape=>matched?resample(rounded(shape),samples):rounded(shape));
   // Two sides, 20 quads and one face triangle per sample, seven floats per vertex.
   const stride=2*(20*6+3)*7;
   const count=matched?parts*contours[0].length:contours.reduce((n,loop)=>n+loop.length,0);

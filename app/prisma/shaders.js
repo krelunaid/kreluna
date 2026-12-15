@@ -102,7 +102,7 @@ void main(){
 
 export const orbitVS=`#version 300 es
 ${camera}
-uniform float pointScale, burst;
+uniform float pointScale, burst, visibility;
 uniform vec3 trails;
 uniform vec3 pointer;
 in vec4 seed;
@@ -135,7 +135,7 @@ void main() {
   gl_PointSize=max(1.,size/gl_Position.w);
   float alpha=wire?.16+b*.20:(.56+.44*seed.w)*(.52+.48*sparkle)*(.90-width*.36);
   alpha*=.47+.53*smoothstep(-1.3,1.1,p.z);
-  ink=vec4(mix(tint,vec3(1.),.44*c+sparkle*.26),alpha*(1.+amp*.4));
+  ink=vec4(mix(tint,vec3(1.),.44*c+sparkle*.26),alpha*visibility*(1.+amp*.4));
 }`;
 export const orbitFS=`#version 300 es
 precision highp float;
