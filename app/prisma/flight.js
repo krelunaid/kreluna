@@ -9,11 +9,13 @@ export function buildSet(id){
  let seed=19571+id;
  const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
  const vertices=[];
+ // A tower, its LED panels and edge lights rise as one assembly.
+ let onTower=false;
  // Materials: sky, polished steel, light strips, office glass, wet ground,
  // display, brushed plate, pin lights, print, electronic panel, LED signage.
  function quad(a,b,c,d,material,shade=1,tone=.5,w=1,h=1){
   for(const [p,u,v] of [[a,0,0],[b,w,0],[c,w,h],[a,0,0],[c,w,h],[d,0,h]]){
-   vertices.push(...p,u,v,material,shade,tone);
+   vertices.push(...p,u,v,material+(onTower?20:0),shade,tone);
   }
  }
  function wall(x,y,z,w,h,m,l,t){
@@ -60,6 +62,7 @@ export function buildSet(id){
    for(let j=0;j<19;j++){
     const x=s*(3.25+random()*2),z=(id===0?8:1)+j*2.7;
     const h=7+random()*18,t=random(),w=2+random()*3;
+    onTower=true;
     wall(x+s*w/2,h/2-2.6,z,w,h,3,1,t);
     side(x,h/2-2.6,z+1.31,2.62,h,3,.78,t);
     side(x-.02*s,1.5,z+.02,.035,8.2,2,.8,t);
@@ -71,6 +74,7 @@ export function buildSet(id){
     }
     const offset=s*(7+random()*9);
     wall(offset,4,z-3,3+random()*5,10+random()*24,3,.78,t);
+    onTower=false;
     for(let k=0;k<4;k++){
      const lane=s*(1.9+k*.19);
      floor(lane,-2.57+k*.06,z+1,.014+random()*.035,4.9,2,1.1,t);
@@ -190,13 +194,17 @@ out float depth;
 void main(){
  point=world;
  // The street rises as the camera enters the city.
- if(params.x==3.||params.x==2.&&abs(world.x)>3.&&world.z>=8.)point.y=-2.62+(point.y+2.62)*construction;
+ mat=params;
+ if(params.x>=20.){
+  point.y=-2.62+(point.y+2.62)*construction;
+  mat.x-=20.;
+ }
  vec3 p=point-lens.xyz;
  float c=cos(lens.w),s=sin(lens.w);
  vec2 film=mat2(c,s,-s,c)*p.xy;
  depth=p.z;
  gl_Position=vec4(film*scale,p.z*1.001-.16,p.z);
- mat=params;tex=uv;
+ tex=uv;
 }`;
 
 const fragment=`#version 300 es
@@ -434,7 +442,7 @@ export function journey(gl,program,geometry,palette){
   gl.uniform3fv(u.source,palette[index]);
   gl.uniform3fv(u.destination,palette[next]);
   gl.uniform2f(u.size,w,h);
-  gl.uniform1f(u.construction,id===0?.1+.9*ramp(.28,.55,t):1);
+  gl.uniform1f(u.construction,id===0?.16+.84*ramp(.24,.48,t):1);
   gl.uniform1f(u.progress,t);
   gl.uniform1f(u.fade,alpha);
   if(alpha<1){
