@@ -17,7 +17,7 @@ test('all CityBeam locales retain content, SEO and navigation without hydration'
     assert.ok(!html.includes('defer src="/assets/citybeam-consent.js"'));
     assert.match(html, /image\/avif/);
     assert.match(html, /id="cookie-banner"[^>]* hidden/);
-    assert.match(html, /@media \(max-width: 700px\)/);
+    assert.match(html, /@media\s*\(max-width:\s*700px\)/);
 assert.ok(html.includes(`aria-label="Kreluna · CityBeam — ${locale === 'it' ? 'Home' : locale === 'en' ? 'Home' : locale === 'fr' ? 'Accueil' : locale === 'es' ? 'Inicio' : 'Startseite'}"`));
     assert.equal((html.match(/id="main-content"/g) || []).length, 1);
     assert.match(html, /class="skip-link" href="#main-content"/);

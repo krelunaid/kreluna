@@ -29,7 +29,7 @@ export function CosmoraFeature({locale}:{locale:CosmoraLocale}) {
   const t=cosmoraCopy[locale];
   return <article className="cosmora-feature">
     <picture><source media="(max-width:640px)" srcSet="/cosmora-hero-mobile.jpg" /><img src="/cosmora-hero.jpg" alt="" width="1672" height="941" loading="lazy" decoding="async" /></picture>
-    <div className="cosmora-feature-copy"><p className="cosmora-kicker">COSPLAY · COMMUNITY · COLLECT</p><h3>COSMORA</h3><CosmoraEventCallout locale={locale} /><a className="button button-primary" href={cosmoraPath(locale)}>{t.discover} <span aria-hidden="true">↗</span></a></div>
+    <div className="cosmora-feature-copy"><p className="cosmora-kicker">COSPLAY · COMMUNITY · COLLECT</p><h3>COSMORA</h3><div className="cosmora-event-callout"><p className="cosmora-event-question">{t.title}</p><p>{t.intro}</p><small>{t.status} · {eventCallout[locale][2]}</small></div><a className="button button-primary" href={cosmoraPath(locale)}>{t.discover}</a></div>
   </article>;
 }
 export default function CosmoraPage({locale}:{locale:CosmoraLocale}) {

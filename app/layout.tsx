@@ -3,6 +3,8 @@ import { headers } from "next/headers";
 import CookieConsent from "./cookie-consent";
 import MetaPixel from "./meta-pixel";
 import { homeLanguages } from "./home-localized";
+import InnerClient from "./prisma/inner-client";
+import prismaStyles from "./prisma/prisma.css?inline";
 import globalStyles from "./globals.css?inline";
 
 const assetBasePath = process.env.NEXT_PUBLIC_ARUBA_BASE_PATH ?? "";
@@ -89,6 +91,8 @@ function documentLanguage(pathname: string): string {
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const requestHeaders = await headers();
   const pathname = requestHeaders.get("x-kreluna-pathname") ?? "/";
+  const isFront = /^\/(?:en|fr|de|es)?\/?$/.test(pathname);
+  const privateCityBeam = /\/citybeam\/(pratica|gestione)(?:\/|$)/.test(pathname);
 
   return (
     <html lang={documentLanguage(pathname)} suppressHydrationWarning>
@@ -97,18 +101,23 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <link rel="preload" href={`${assetBasePath}/fonts/space-grotesk-latin.woff2`} as="font" type="font/woff2" crossOrigin="anonymous" />
         <link rel="preload" href={`${assetBasePath}/fonts/newsreader-500-italic.woff2`} as="font" type="font/woff2" crossOrigin="anonymous" />
         <style id="kreluna-global-styles" dangerouslySetInnerHTML={{ __html: globalStyles }} />
+        {!isFront && <link rel="stylesheet" href="/prisma/inner-v1.css"/>}
+        {isFront && <script dangerouslySetInnerHTML={{__html:"try{if(!localStorage.getItem('kreluna-cookie-choice'))document.documentElement.dataset.prConsent='pending'}catch{}"}} />}
+        {isFront && <style id="prisma-styles" dangerouslySetInnerHTML={{ __html: prismaStyles }} />}
         <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
+        <link rel="stylesheet" href="/prisma/chapters.css"/>
       </head>
       <body>
         {children}
+        <InnerClient/>
         {/* Cloudflare's official module beacon is deferred by the browser. */}
         {/* eslint-disable-next-line @next/next/no-sync-scripts */}
-        <script
+        {!privateCityBeam && <script
           type="module"
           src="https://static.cloudflareinsights.com/beacon.min.js"
           data-cf-beacon='{"token":"563650c804544d489377014a00cc36f7"}'
-        />
-        <MetaPixel />
+        />}
+        {!privateCityBeam && <MetaPixel />}
         <CookieConsent initialLanguage={documentLanguage(pathname).slice(0, 2)} />
       </body>
     </html>

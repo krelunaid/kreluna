@@ -1,4 +1,4 @@
-import Link from "next/link";
+
 import { siteUrl, velvetCopy, velvetUrls, type VelvetLocale } from "./velvet-content";
 import { velvetIntentContent, velvetSeoDescriptions } from "./velvet-intents";
 import { velvetMethodology } from "./velvet-methodology";
@@ -35,7 +35,7 @@ export default function VelvetLanding({ locale }: { locale: VelvetLocale }) {
     <div className="velvet-page" lang={copy.locale}>
       <a className="skip-link" href="#velvet-main">{copy.skip}</a>
       <header className="velvet-page-header">
-        <Link className="velvet-page-brand" href={projectHubPath[locale]} aria-label={copy.brandAria}>{/* eslint-disable-next-line @next/next/no-img-element */}<img src="/kreluna-logo-64.webp" width="46" height="46" alt="" /><span>KRELUNA</span></Link>
+        <a className="velvet-page-brand" href={projectHubPath[locale]} aria-label={copy.brandAria}>{/* eslint-disable-next-line @next/next/no-img-element */}<img src="/kreluna-logo-64.webp" width="46" height="46" alt="" /><span>KRELUNA</span></a>
         <nav className="velvet-section-nav" aria-label={copy.navAria}><a href="#come-funziona">{copy.nav[0]}</a><a href="#atmosfere">{copy.nav[1]}</a><a href="#faq">{copy.nav[2]}</a></nav>
         <div className="velvet-header-actions">
           <nav className="velvet-language-nav" aria-label="Language selector">{(Object.keys(languageNames) as VelvetLocale[]).map((lang) => <a key={lang} href={velvetUrls[lang]} hrefLang={lang} lang={lang} aria-current={lang === locale ? "page" : undefined}>{languageNames[lang]}</a>)}</nav>
@@ -45,7 +45,7 @@ export default function VelvetLanding({ locale }: { locale: VelvetLocale }) {
       <main id="velvet-main">
         <section className="velvet-page-hero section-shell">
           <div className="velvet-page-glow" aria-hidden="true" />
-          <div className="velvet-page-hero-copy"><div className="eyebrow velvet-text"><i /> {copy.kicker}</div><h1>{copy.hero[0]}<br /><em>{copy.hero[1]}</em></h1><p>{copy.lead}</p><div className="hero-actions"><a className="button velvet-page-button" href="#come-funziona">{copy.discover}</a><Link className="button button-secondary" href={locale === "it" ? "/" : `/${locale}`}>{copy.back}</Link></div><p className="velvet-disclosure">{copy.disclosure}</p></div>
+          <div className="velvet-page-hero-copy"><div className="eyebrow velvet-text"><i /> {copy.kicker}</div><h1>{copy.hero[0]}<br /><em>{copy.hero[1]}</em></h1><p>{copy.lead}</p><div className="hero-actions"><a className="button velvet-page-button" href="#come-funziona">{copy.discover}</a><a className="button button-secondary" href={locale === "it" ? "/" : `/${locale}`}>{copy.back}</a></div><p className="velvet-disclosure">{copy.disclosure}</p></div>
           <figure className="velvet-app-hero">{/* eslint-disable-next-line @next/next/no-img-element */}<img src="/velvet-table/hero-1200.webp" srcSet="/velvet-table/hero-640.webp 640w, /velvet-table/hero-1200.webp 1200w" sizes="(max-width: 900px) 90vw, 52vw" decoding="async" width="1600" height="1067" alt={copy.heroAlt} fetchPriority="high" /><figcaption><span>01</span><strong>{copy.heroCaption[0]}</strong><small>{copy.heroCaption[1]}</small></figcaption></figure>
         </section>
         <section className="velvet-definition section-shell"><div className="eyebrow velvet-text"><i /> {copy.definitionKicker}</div><div className="velvet-definition-grid"><h2>{copy.definitionTitle}</h2><div><p>{copy.definition[0]}</p><p>{copy.definition[1]}</p></div></div></section>
@@ -58,7 +58,7 @@ export default function VelvetLanding({ locale }: { locale: VelvetLocale }) {
         <section className="velvet-faq section-shell" id="faq"><div className="velvet-section-heading"><div className="eyebrow velvet-text"><i /> {copy.faqKicker}</div><h2>{copy.faqTitle}</h2></div><div className="velvet-faq-list">{faqs.map((faq) => <article key={faq.question}><h3>{faq.question}</h3><p>{faq.answer}</p></article>)}</div></section>
         <section className="velvet-closing section-shell"><div><div className="eyebrow velvet-text"><i /> Velvet Table by Kreluna</div><h2>{copy.closingTitle}</h2><p>{copy.closingBody}</p></div><a className="button velvet-page-button" href="#avvisami">{copy.closingCta}</a></section>
       </main>
-      <footer className="velvet-page-footer"><Link href={projectHubPath[locale]}>Kreluna</Link><span>{copy.footer}</span><a href={locale === "it" ? "/velvet-table/privacy" : "/en/privacy"}>Privacy</a></footer>
+      <footer className="velvet-page-footer"><a href={projectHubPath[locale]}>Kreluna</a><span>{copy.footer}</span><a href={locale === "it" ? "/velvet-table/privacy" : "/en/privacy"}>Privacy</a></footer>
       <script id="velvet-table-structured-data" type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />
     </div>
   );

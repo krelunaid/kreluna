@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 
 const siteUrl = "https://www.kreluna.it";
 const pageUrl = `${siteUrl}/en/velvet-table/restaurants/founding-100`;
@@ -28,16 +27,16 @@ export default function FoundingTermsPage() {
   return (
     <div className="velvet-page founding-terms-page" lang="en-US">
       <a className="skip-link" href="#founding-main">Skip to content</a>
-      <header className="velvet-page-header restaurant-header"><Link className="velvet-page-brand" href="/" aria-label="Kreluna home">KRELUNA</Link><Link className="button button-small velvet-page-button" href="/en/velvet-table/restaurants#restaurant-early-access">Join interest list</Link></header>
+      <header className="velvet-page-header restaurant-header"><a className="velvet-page-brand" href="/" aria-label="Kreluna home">KRELUNA</a><a className="button button-small velvet-page-button" href="/en/velvet-table/restaurants#restaurant-early-access">Join interest list</a></header>
       <main id="founding-main" className="founding-terms-main section-shell">
         <div className="restaurant-status"><span /> Coming soon · program summary</div>
         <h1>Velvet Table<br /><em>Founding 100.</em></h1>
         <p className="founding-terms-lead">A clear summary of the proposed introductory benefit for eligible New York restaurants. Final legal, payment and tax terms will be provided before any restaurant is activated.</p>
         <div className="founding-terms-highlight"><span>FIRST 12 MONTHS</span><strong>$15 restaurant</strong><strong>$0 Kreluna platform fee</strong></div>
         <div className="founding-terms-list">{terms.map(([heading, body], index) => <section key={heading}><span>{String(index + 1).padStart(2,"0")}</span><div><h2>{heading}</h2><p>{body}</p></div></section>)}</div>
-        <div className="founding-terms-actions"><Link className="button velvet-page-button" href="/en/velvet-table/restaurants#restaurant-early-access">Join restaurant interest list</Link><Link className="button button-secondary" href="/en/velvet-table/restaurants">Back to restaurant page</Link></div>
+        <div className="founding-terms-actions"><a className="button velvet-page-button" href="/en/velvet-table/restaurants#restaurant-early-access">Join restaurant interest list</a><a className="button button-secondary" href="/en/velvet-table/restaurants">Back to restaurant page</a></div>
       </main>
-      <footer className="velvet-page-footer section-shell"><Link href="/">Kreluna</Link><span>Velvet Table · concept in development</span><a href="/en/privacy.html">Privacy</a></footer>
+      <footer className="velvet-page-footer section-shell"><a href="/">Kreluna</a><span>Velvet Table · concept in development</span><a href="/en/privacy.html">Privacy</a></footer>
     </div>
   );
 }

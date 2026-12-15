@@ -14,12 +14,12 @@ export default function UpcomingProjects({ locale = 'it' }: { locale?: ProjectLo
   return <section className="upcoming-projects section-shell" id="products" aria-labelledby="upcoming-title">
     <header><h2 id="upcoming-title">{t[0]}</h2><p>{t[1]}</p></header>
     <CosmoraFeature locale={locale} />
-    <a className="cosmora-home-guide guide-link" href={guidePath(locale)}>{guideLabels[locale]} ↗</a>
+    <a className="cosmora-home-guide guide-link" href={guidePath(locale)}>{guideLabels[locale]}</a>
     <div className="upcoming-grid">
-      {[{ name: 'CityBeam', slug: 'citybeam', image: '/citybeam-hero-640.webp', status: t[2], text: t[4] }, { name: 'Velvet Table', slug: 'velvet-table', image: '/velvet-table/hero-640.webp', status: t[3], text: t[5] }].map(project => <article className={`upcoming-card upcoming-card--${project.slug}`} key={project.slug}>
-        <picture className="upcoming-image">{project.slug === 'citybeam' && <source type="image/avif" srcSet="/citybeam-hero-640.avif" />}<img src={project.image} alt="" width="640" height="360" loading="lazy" decoding="async" /></picture>
-        <div className="upcoming-card-body"><div className="upcoming-card-heading"><h3>{project.name}</h3><span>{project.status}</span></div><p>{project.text}</p><a href={`${prefix}/${project.slug}`}>{t[6]} <span aria-hidden="true">↗</span><span className="sr-only"> — {project.name}</span></a></div>
+      {[{ name: 'CityBeam', slug: 'citybeam', image: '/citybeam/ny-d020/ny-d020-the-economist-640.webp', status: t[2], text: t[4] }, { name: 'Velvet Table', slug: 'velvet-table', image: '/velvet-table/hero-640.webp', status: t[3], text: t[5] }].map(project => <article className={`upcoming-card upcoming-card--${project.slug}`} key={project.slug}>
+        <picture className="upcoming-image">{project.slug === 'citybeam' && <source type="image/avif" srcSet="/citybeam/ny-d020/ny-d020-the-economist-640.avif" />}<img src={project.image} alt="" width="640" height="360" loading="lazy" decoding="async" /></picture>
+        <div className="upcoming-card-body"><div className="upcoming-card-heading"><h3>{project.name}</h3><span>{project.status}</span></div><p>{project.text}</p><a href={`${prefix}/${project.slug}`}>{t[6]}<span className="sr-only"> — {project.name}</span></a></div>
       </article>)}
-    </div><a className="upcoming-all" href={locale === 'it' ? '/progetti' : `${prefix}/projects`}>{t[7]} <span aria-hidden="true">→</span></a>
+    </div><a className="upcoming-all" href={locale === 'it' ? '/progetti' : `${prefix}/projects`}>{t[7]}</a>
   </section>;
 }

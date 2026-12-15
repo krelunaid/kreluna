@@ -69,9 +69,10 @@ assert.doesNotMatch(html.replace(/<(style|script)\b[^>]*>[\s\S]*?<\/\1>/gi, ''),
   assert.match(html, /"@type":"WebSite"/);
   assert.match(html, /"@type":"WebPage"/);
   assert.match(html, /"@type":"FAQPage"/);
-  assert.ok(html.includes('<img src="/kreluna-logo-64.webp" alt="" width="128" height="128"'));
+  assert.match(html, /class="pr-brand" href="#top" aria-label="Kreluna"><svg[^>]*aria-hidden="true"/);
+  assert.match(html, /class="pr-stage" data-scene="0"/);
   assert.match(html, /class="skip-link" href="#main-content"/i);
-  assert.match(html, /<main id="main-content">/i);
+  assert.match(html, /<main id="main-content" tabindex="-1">/i);
   assert.match(html, /Kreluna/i);
   assert.match(html, /02114130475/);
   assert.match(html, /PT-622714/);
@@ -150,6 +151,7 @@ test("renders the dedicated Velvet Table concept page", async () => {
   const response = await render("/velvet-table");
   assert.equal(response.status, 200);
   const html = await response.text();
+  assert.ok(html.includes('href="/prisma/chapters.css"'));
   assert.match(html, /La sera, scelta/i);
   assert.match(html, /Velvet Table non è ancora un servizio attivo/i);
   assert.match(html, /id="lista-attesa"/i);
@@ -206,11 +208,11 @@ test("renders localized Velvet Table pages with reciprocal language signals", as
 
 test("renders CityBeam in five languages with complete reciprocal SEO signals", async () => {
   const pages = [
-    ["/citybeam", "Il tuo momento sui grandi schermi", "it-IT", "it_IT"],
-    ["/en/citybeam", "Your moment on the world’s biggest screens", "en-GB", "en_GB"],
-    ["/fr/citybeam", "Votre moment sur les plus grands écrans", "fr-FR", "fr_FR"],
-    ["/es/citybeam", "Tu momento en las pantallas más grandes", "es-ES", "es_ES"],
-    ["/de/citybeam", "Dein Moment auf den größten Bildschirmen", "de-DE", "de_DE"],
+    ["/citybeam", "La tua storia. A Times Square.", "it-IT", "it_IT"],
+    ["/en/citybeam", "Your story. In Times Square.", "en-GB", "en_GB"],
+    ["/fr/citybeam", "Votre histoire. À Times Square.", "fr-FR", "fr_FR"],
+    ["/es/citybeam", "Tu historia. En Times Square.", "es-ES", "es_ES"],
+    ["/de/citybeam", "Deine Geschichte. Am Times Square.", "de-DE", "de_DE"],
   ];
 
   for (const [path, phrase, language, ogLocale] of pages) {
