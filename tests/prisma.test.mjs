@@ -73,3 +73,38 @@ test('The chapter illustrations and motion controls are present across languages
     assert.ok(image.length>3000);
   }
 });
+
+test('All eight marks have matching vertices and materials during a transition',()=>{
+  const base=makeMesh(0,true);
+  for(let i=1;i<8;i++){
+    const data=makeMesh(i,true);
+    assert.equal(base.length,data.length);
+    assert.ok(data.every(Number.isFinite));
+    for(let j=6;j<base.length;j+=7)assert.equal(data[j],base[j]);
+  }
+});
+
+test('Seven deterministic sets use finite triangles and a common vertex layout',async()=>{
+  const {buildSet}=await import('../app/prisma/flight.js');
+  const scenes=new Set();
+  for(let i=0;i<7;i++){
+    const data=buildSet(i);
+    assert.equal(data.length%24,0);
+    assert.ok(data.every(Number.isFinite));
+    assert.deepEqual(data,buildSet(i));
+    assert.ok(data.length>24000);
+    scenes.add(data.slice(-96).join(','));
+  }
+  assert.equal(scenes.size,7);
+});
+
+test('Story anchors and long-form reading mode are available in all locales',async()=>{
+  for(const lang of ['index','en','fr','de','es']){
+    const html=(await readFile('dist/client/'+lang+'.html','utf8')).split('<div class="pr-sequence">')[1];
+    const track=html.split('<a class="pr-return"')[0];
+    assert.match(track,/class="pr-overview"/);
+    assert.equal((track.match(/id="scena-[1-8]"/g)||[]).length,8);
+    assert.equal((track.match(/class="pr-space"/g)||[]).length,1);
+    assert.match(html,/class="pr-return" href="#scena-1"/);
+  }
+});

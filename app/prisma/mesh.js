@@ -64,10 +64,38 @@ function rounded(shape) {
 
 // The same cross-section is used on both sides, so the object can be
 // spun through 360°. Layer zero is metal, one is optical resin, two is graphite.
-export function makeMesh(index) {
+// A common contour length and seam give successive silhouettes a one-to-one
+// vertex correspondence. Arc length includes curvature to preserve bevels.
+function resample(points,count=128){
+  const length=[0];
+  let seam=0;
+  for(let i=0;i<points.length;i++){
+    const [x,y,n,m]=points[i], [u,v,r,s]=points[(i+1)%points.length];
+    length.push(length[i]+Math.hypot(u-x,v-y)+.045*Math.hypot(r-n,s-m));
+    if(y+.06*x<points[seam][1]+.06*points[seam][0])seam=i;
+  }
+  const total=length.at(-1),result=[];
+  let i=0;
+  for(let k=0;k<count;k++){
+    const t=(length[seam]+k*total/count)%total;
+    if(t<length[i])i=0;
+    while(i+1<points.length&&length[i+1]<t)i++;
+    const a=points[i],b=points[(i+1)%points.length];
+    const m=(t-length[i])/(length[i+1]-length[i]||1);
+    result.push(a.map((v,j)=>v+(b[j]-v)*m));
+  }
+  return result;
+}
+
+export function makeMesh(index,matched=false) {
   const data=[];
-  for(const [part,shape] of silhouette(index).entries()){
-    const loop=rounded(shape);
+  const shapes=silhouette(index);
+  const parts=matched?3:shapes.length;
+  for(let slot=0;slot<parts;slot++){
+    const part=Math.min(slot,shapes.length-1);
+    const shape=shapes[part];
+    const points=rounded(shape);
+    const loop=matched?resample(points):points;
     for(const sign of [-1,1]) {
       const layers=[
         [0,.025,1,0,1],[.055,.025,1,0,1],[.061,.022,.7,.7,1],

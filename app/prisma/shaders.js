@@ -19,16 +19,23 @@ vec4 project(vec3 p){
 `;
 export const surfaceVS=`#version 300 es
 ${camera}
-in vec3 pos,normal;
+in vec3 pos,normal,nextPos,nextNormal;
+uniform float morph;
 in float material;
 out vec3 localPos,vp,N;
 flat out float finish;
 void main(){
-  localPos=pos;
-  vec3 p=pos;
+  float pulse=4.*morph*(1.-morph);
+  float blend=clamp(morph+.071*pulse*(pos.y+nextPos.y),0.,1.);
+  vec3 p=mix(pos,nextPos,blend);
+  localPos=p;
+  float twist=pulse*(.39*p.y+.19);
+  p.xz=rot(twist)*p.xz;
   p.z*=1.+.38*amp+opening*1.6;
   vp=spin(p);
-  N=spin(normal);
+  vec3 n=mix(normal,nextNormal,blend);
+  n.xz=rot(twist)*n.xz;
+  N=spin(n);
   finish=material;
   gl_Position=project(vp);
 }`;
@@ -96,6 +103,7 @@ void main(){
 export const orbitVS=`#version 300 es
 ${camera}
 uniform float pointScale, burst;
+uniform vec3 trails;
 uniform vec3 pointer;
 in vec4 seed;
 out vec4 ink;
@@ -110,7 +118,9 @@ void main() {
   float width=wire?.0:pow(c,3.);
   float d=1.44+lane*.18+.10*trail+width*(b-.45)*1.32;
   vec3 p=vec3(q*d, .23*s*d+.15*trail+.21*lane+width*.52*sin(53.*a+32.*c), -s*d);
-  p.xy=rot(.36+.13*sin(time*.16)+turn.z*.12)*p.xy;
+  p.y+=trails.y*.31*sin(f*2.+time*.27+lane*.42);
+  p.z+=trails.z*.14*cos(f*3.+t);
+  p.xy=rot(trails.x+.36+.13*sin(time*.16)+turn.z*.12)*p.xy;
   p.yz=rot(.05+.095*sin(time*.3)+.2*turn.x)*p.yz;
   p*=1.+.16*amp+.45*opening+.08*burst;
   if(!wire) {

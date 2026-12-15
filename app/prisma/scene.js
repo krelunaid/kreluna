@@ -1,3 +1,4 @@
+import {journey} from './flight.js';
 import {makeMesh} from './mesh.js';
 import {surfaceVS,surfaceFS,orbitVS,orbitFS} from './shaders.js';
 
@@ -37,7 +38,8 @@ function orbitData(){
 
 export const palette=[[.74,.99,.23],[.41,.84,1],[.89,.57,1],[1,.64,.31],[.73,1,.33],[.68,.94,.46],[.61,.98,.46],[.50,1,.7]];
 
-export function createScene(canvas) {
+const tracks=[[0,0,0],[.88,.5,.5],[-.82,1.,2.],[-.35,-.3,1.],[.12,.8,1.],[-.76,-.8,1.],[.44,-.92,.1],[1.28,.6,1.8]];
+export function createScene(canvas,sequence=false) {
   const gl=canvas.getContext('webgl2',{alpha:true,antialias:true,premultipliedAlpha:true,powerPreference:'low-power'});
   if(!gl) return null;
   const surface=program(gl,surfaceVS,surfaceFS);
@@ -57,15 +59,30 @@ export function createScene(canvas) {
     }
     gl.bindVertexArray(null);
     buffers.push({vao,buffer});
-    return {vao,count:data.length/stride};
+    return {vao,buffer,count:data.length/stride};
   }
   const field=geometry(orbit,orbitData(),[['seed',4]],4);
-  const prepare=(i)=>meshes[i]??=geometry(surface,makeMesh(i),[['pos',3],['normal',3],['material',1]],7);
+  const prepare=(i)=>meshes[i]??=geometry(surface,makeMesh(i,sequence),[['pos',3],['normal',3],['material',1]],7);
   prepare(0);
+  const flight=sequence?journey(gl,program,geometry,palette):null;
   return {
-    render({index=0,x=0,y=0,size=270,dpr=1,time=0,amp=0,opening=0,turn=[.31,.55,-.22],scroll=0,pointer=[0,0,0],burst=0,quality=1}={}){
+    prepare,
+    preload:(step,index)=>{flight?.prepare(step);prepare(index)},
+    render({id=0,t=0,index=0,next=index,morph=0,x=0,y=0,size=270,dpr=1,time=0,amp=0,opening=0,turn=[.31,.55,-.22],scroll=0,pointer=[0,0,0],burst=0,quality=1}={}){
       const {width:w,height:h}=canvas;
-      const model=prepare(index);
+      const model=prepare(index),target=prepare(next);
+      const mixTable=table=>table[index].map((v,i)=>v+(table[next][i]-v)*morph);
+      const color=mixTable(palette);
+      if(model.next!==target){
+        gl.bindVertexArray(model.vao);
+        gl.bindBuffer(gl.ARRAY_BUFFER,target.buffer);
+        for(const [name,offset] of [['nextPos',0],['nextNormal',12]]){
+          const location=gl.getAttribLocation(surface.p,name);
+          gl.enableVertexAttribArray(location);
+          gl.vertexAttribPointer(location,3,gl.FLOAT,false,28,offset);
+        }
+        model.next=target;
+      }
       function bind(program,mesh) {
         const {p,u}=program;
         gl.useProgram(p);
@@ -73,7 +90,9 @@ export function createScene(canvas) {
         gl.uniform3fv(u.turn,turn);
         gl.uniform3f(u.view,size*dpr,2/w,2/h);
         gl.uniform2f(u.center,2*x*dpr/w-1,1-2*y*dpr/h);
-        gl.uniform3fv(u.tint,palette[index]);
+        gl.uniform3fv(u.tint,color);
+        if(u.morph)gl.uniform1f(u.morph,morph);
+        if(u.trails)gl.uniform3fv(u.trails,sequence?mixTable(tracks):[0,0,0]);
         for(const [key,value] of Object.entries({time,amp,opening,scroll})) if(u[key]) gl.uniform1f(u[key],value);
       }
       gl.viewport(0,0,w,h);
@@ -81,8 +100,17 @@ export function createScene(canvas) {
       gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
       gl.enable(gl.DEPTH_TEST);
       gl.disable(gl.BLEND);
+      const pass={id,t,x,y,dpr,index,next};
+      const inside=flight&&t>=.365;
+      if(inside){
+        flight.draw(pass);
+        if(t<=.60)return;
+        gl.clear(gl.DEPTH_BUFFER_BIT);
+      }
       bind(surface,model);
-      gl.drawArrays(gl.TRIANGLES,0,model.count);
+      const settled=morph===0||index===next;
+      const count=sequence&&settled ? model.count*[1,3,1,1,2,2,3,2][index]/3 : model.count;
+      gl.drawArrays(gl.TRIANGLES,0,count);
       bind(orbit,field);
       gl.uniform1f(orbit.u.pointScale,dpr*Math.min(1.35,Math.max(.83,size/290)));
       gl.uniform1f(orbit.u.burst,burst);
@@ -95,9 +123,11 @@ export function createScene(canvas) {
       gl.uniform1i(orbit.u.lines,0);
       gl.drawArrays(gl.POINTS,257*13,Math.floor(7400*quality));
       gl.depthMask(true);
+      if(!inside)flight?.draw(pass);
     },
     destroy(){
       for(const {vao,buffer} of buffers){gl.deleteBuffer(buffer);gl.deleteVertexArray(vao)}
+      flight?.destroy();
       gl.deleteProgram(surface.p);
       gl.deleteProgram(orbit.p);
     }

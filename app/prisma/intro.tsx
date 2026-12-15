@@ -1,5 +1,6 @@
 "use client";
 import {useEffect, useRef, useState} from "react";
+import {captions,route} from "./story-copy";
 import {makeSound} from "./sound";
 import type {ProjectLocale} from "../upcoming-projects";
 
@@ -59,7 +60,7 @@ export function Wordmark(){
   return <a className="pr-brand" href="#top" aria-label="Kreluna">{mark(0)}<span>KRELUNA</span></a>
 }
 
-type Shared={sound:ReturnType<typeof makeSound>|null,index:number,engine:{change:()=>void,pause:(value:boolean)=>void}|null};
+type Shared={sound:ReturnType<typeof makeSound>|null,index:number,show?:(i:number)=>void,engine:{jump:(i:number)=>void,stepBy:(dir:number)=>void,pause:(value:boolean)=>void}|null};
 
 export default function Intro({locale='it',children}:{locale?:ProjectLocale,children:React.ReactNode}){
   const t=words[locale], prefix=locale==='it'?'':'/'+locale, projects=prefix?prefix+'/projects':'/progetti';
@@ -70,9 +71,19 @@ export default function Intro({locale='it',children}:{locale?:ProjectLocale,chil
   const [unavailable,setUnavailable]=useState(false);
   const services=prefix?'#services':'#come-lavoriamo';
   const item=index-1;
+  const story=captions[locale],extra=story.extra[index-4];
+  const scenes=[...names,...story.extra.map(v=>v[0])];
+  const title=extra?extra.slice(1,3):index?t.titles[item]:t.lines;
+  const lead=extra?extra[3]:index?t.text[item]:t.lead;
+  const label=extra?extra[0]:index?t.tags[item]:t.label;
+  const cta=extra?extra[4]:index?t.more+' '+names[index]:t.explore;
+  const href=extra?extra[5]:index?prefix+slugs[index]:'#products';
+  const step=(i:number)=>state.current.engine?.jump(i);
+  const advance=(dir:number)=>state.current.engine?.stepBy(dir);
 
   useEffect(()=>{
     const root=self.current!.closest<HTMLElement>('.prisma')!,shared=state.current;
+    shared.show=choose;
     const consent=()=>{delete document.documentElement.dataset.prConsent};
     window.addEventListener('kreluna-consent-change',consent);
     const reduce=matchMedia('(prefers-reduced-motion: reduce)');
@@ -114,11 +125,6 @@ export default function Intro({locale='it',children}:{locale?:ProjectLocale,chil
       reduce.removeEventListener('change',sync);
     };
   },[]);
-  const select=(i:number)=>{
-    if(i===index)return;
-    const shared=state.current;
-    shared.index=i;shared.engine?.change();shared.sound?.theme(i);choose(i);
-  };
   const toggleMotion=()=>{
     self.current?.closest(".prisma")?.classList.toggle("pr-paused",!paused);
     state.current.engine?.pause(!paused);
@@ -166,38 +172,57 @@ export default function Intro({locale='it',children}:{locale?:ProjectLocale,chil
     </dialog>
     <canvas className="pr-mist" aria-hidden="true"/><div className="pr-cursor" aria-hidden="true"><i/></div>
     <main id="main-content" tabIndex={-1}>
+    <div className="pr-sequence">
     <section className="pr-stage" data-scene={index} data-language={locale} aria-label="Kreluna">
+      <div className="pr-backdrop" aria-hidden="true">
+        {[1,2,3].map(i=><div key={i} className={'pr-frame frame-'+i}/>)}
+        <div className="pr-lines"/>
+      </div>
       <div className="pr-content">
         <div className="pr-copy" aria-live="polite" aria-atomic="true">
           <div key={index} className="pr-copy-in">
-            <div className="pr-label">{index?t.tags[item]:t.label}</div>
-            <h1>{(index?t.titles[item]:t.lines).map((line,i,lines)=>i===lines.length-1?<em key={line}>{line}</em>:<span key={line}>{line}{' '}</span>)}</h1>
-            <p>{index?t.text[item]:t.lead}</p>
+            <div className="pr-label">{label}</div>
+            <h1>{title.map((line,i,lines)=>i===lines.length-1?<em key={line}>{line}</em>:<span key={line}>{line}{' '}</span>)}</h1>
+            <p>{lead}</p>
             <div className="pr-actions">
-              <a className="pr-main pr-magnet" href={index?prefix+slugs[index]:'#products'}>{index?t.more+' '+names[index]:t.explore}</a>
-              <a className="pr-more" href={index?projects:services}>{index?t.all:t.services}</a>
+              <a className="pr-main pr-magnet" href={href} onClick={e=>{if(index===0&&state.current.engine&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey){e.preventDefault();step(1)}}}>{cta}</a>
+              <a className="pr-more" href={extra?services:index?projects:services}>{extra?t.services:index?t.all:t.services}</a>
             </div>
           </div>
         </div>
         <div className="pr-visual">
           <div className="pr-aura"/>
-          <div className="pr-poster" aria-hidden="true" style={{backgroundImage:'url(/prisma/mark-'+index+'.webp)'}}/>
+          <div className="pr-poster" aria-hidden="true" style={{backgroundImage:'url(/prisma/mark-'+route[index]+'.webp)'}}/>
           <div className="pr-loading" aria-hidden="true">{mark(0)}KRELUNA</div>
-          <button className="pr-object" aria-label={t.rotate} disabled={paused||unsupported} aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown Home"/>
+          <button className="pr-object" aria-label={t.rotate} disabled={paused||unsupported} aria-keyshortcuts="ArrowLeft ArrowRight Home"/>
           <span className="pr-gesture" aria-hidden="true"><svg width="22" height="18" viewBox="0 0 22 18" fill="none" stroke="currentColor"><path d="M7 5C-3 6 0 13 10 13c12 0 15-7 5-8M8 10l3 3-3 3"/></svg>{t.spin}</span>
         </div>
       </div>
       <canvas className="pr-space" aria-hidden="true"/>
       <div className="pr-bar">
-        <a href="#in-primo-piano" className="pr-scroll"><i/>{t.scroll}</a>
-        <div role="group" aria-label={t.projects} className="pr-scenes">
-          {names.map((name,i)=><button key={name} onClick={()=>select(i)} aria-pressed={index===i}>{mark(i)}{name}</button>)}
+        <div className="pr-scenes" role="group" aria-label={t.projects}>
+          {scenes.map((name,i)=><button type="button" key={name} onClick={()=>step(i)} aria-label={name} title={name} aria-pressed={index===i} data-past={i<index}/>)}
         </div>
+        <span className="pr-count"><b>{String(index+1).padStart(2,'0')}</b> / 08</span>
+        <a href="#in-primo-piano" className="pr-overview">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true"><path d="M1 3h14M1 8h14M1 13h14"/></svg>
+          {story.view}
+        </a>
+        <button className="pr-scroll" onClick={()=>advance(1)}><i/>{story.scroll}</button>
+        <button className="pr-arrow pr-up" aria-label={story.prev} onClick={()=>advance(-1)}>
+          <svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M10 17V3m-6 6 6-6 6 6"/></svg>
+        </button>
+        <button className="pr-arrow pr-next" aria-label={story.next} onClick={()=>advance(1)}>
+          <svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M10 3v14m-6-6 6 6 6-6"/></svg>
+        </button>
         <button className="pr-pause" aria-label={paused?t.resume:t.pause} title={paused?t.resume:t.pause} onClick={toggleMotion} disabled={unsupported}>
           <svg width="13" height="13" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true"><path d={paused?'M3 1v12l10-6Z':'M3 1h2.5v12H3zm5.5 0H11v12H8.5z'}/></svg>
         </button>
       </div>
     </section>
+      <div className="pr-steps" aria-hidden="true">{scenes.map((name,i)=><div key={name} id={'scena-'+(i+1)}/>)}</div>
+    </div>
+      <a className="pr-return" href={'#scena-'+(index+1)}>{story.back} ↑</a>
       {children}
     </main>
   </>;

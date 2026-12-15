@@ -30,7 +30,7 @@ export function makeSound() {
     note.onended=()=>{note.disconnect();env.disconnect()};
   };
   function theme(index:number) {
-    base=[146.83,164.81,196,130.81][index];
+    base=[146.83,164.81,196,130.81,174.61,220,196,146.83][index]??146.83;
     pad.forEach((v,i)=>v.frequency.setTargetAtTime(base*[1,1.501,2.003][i],context.currentTime,.18));
     bell(2,.082,1.65);bell(3,.051,1.46,.103);bell(5,.033,1.34,.225);
   }
