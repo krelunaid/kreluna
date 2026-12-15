@@ -13,11 +13,13 @@ export function sequence(root,shared,on,still,resize){
  const footer=root.querySelector('footer');
  const copy=hero.querySelector('.pr-copy'),up=hero.querySelector('.pr-up');
  const segments=[...hero.querySelectorAll('.pr-scenes button')];
- let height=0,story=false,disposed=false,syncFrame=0,position=0;
+ let height=0,viewport=0,story=false,disposed=false,syncFrame=0,position=0;
  let lastStep=-1000,keyTarget=0,initial=true,travelFrame=0;
  let previous=-1,previousTone=-1;
+ let settleTimer=0,touching=false,direction=0,previousY=scrollY,manual=false;
  function measure(){
-   height=track.offsetHeight/route.length;
+   viewport=hero.offsetHeight;
+   height=(track.offsetHeight-viewport)/max;
    const banner=document.querySelector('.cookie-banner:not([hidden])');
    const gap=banner?Math.max(0,innerHeight-banner.getBoundingClientRect().top):0;
    hero.style.setProperty('--consent-space',Math.round(gap)+'px');
@@ -26,13 +28,14 @@ export function sequence(root,shared,on,still,resize){
  function offset(){
    if(!story||!height)return 0;
    const cursor=clamp(scrollY/height,0,max);
-   // A narrow reading interval is part of the track. It never forces a
-   // snap, so the visitor can stop inside a set and reverse the camera.
+   // Keep the text readable for a short interval on either side of each stop.
    const scene=Math.floor(cursor),start=scene===0?0:.09;
    const t=clamp((cursor-scene-start)/(.91-start),0,1);
    return scene+t*(.74+.26*t*(3-2*t));
  }
  function interrupt(){
+   clearTimeout(settleTimer);
+   manual=false;
    cancelAnimationFrame(travelFrame);
    travelFrame=0;
  }
@@ -44,7 +47,7 @@ export function sequence(root,shared,on,still,resize){
    const from=scrollY,dy=y-from;
    const move=top=>window.scrollTo({top,behavior:'instant'});
    if(instant||still()||Math.abs(dy)<2){move(y);return}
-   const duration=clamp(1780*Math.abs(dy/height),520,2360);
+   const duration=clamp(680*Math.abs(dy/height),165,1020);
    const start=performance.now();
    function advance(now){
     const t=clamp((now-start)/duration,0,1);
@@ -89,7 +92,7 @@ export function sequence(root,shared,on,still,resize){
  function update(force=false){
    if(!story||height<=0)return;
    position=offset();
-   const end=scrollY>height*(max+.21);
+   const end=scrollY>height*max+viewport*.21;
    root.classList.toggle('pr-at-end',end);
    if(!force&&Math.abs(position-previous)<.00001)return;
    previous=position;
@@ -119,7 +122,7 @@ export function sequence(root,shared,on,still,resize){
  }
  function stepBy(dir){
    const current=height?clamp(scrollY/height,0,max+1):0;
-   const origin=travelFrame&&performance.now()-lastStep<510?keyTarget:
+   const origin=travelFrame?keyTarget:
      dir>0?Math.floor(current+.127):Math.ceil(current-.127);
    lastStep=performance.now();go(origin+dir);
  }
@@ -128,15 +131,62 @@ export function sequence(root,shared,on,still,resize){
  }
  // Wheel and touch stay native. A new gesture takes over immediately from
  // a keyboard/button move, even in the middle of a passage.
- for(const type of ['wheel','touchstart','pointerdown'])on(window,type,interrupt,{passive:true});
+ function gesture(dir=0){
+   if(!manual)previousY=scrollY;
+   interrupt();manual=true;direction=dir;
+ }
+ function settle(){
+   clearTimeout(settleTimer);
+   if(!manual||!story||touching||still()||!height||travelFrame)return;
+   // Finish a short swipe only after native inertia has stopped. A new
+   // gesture can interrupt this last part of the flight at any time.
+   settleTimer=setTimeout(()=>{
+     manual=false;
+     const cursor=scrollY/height;
+     if(!story||touching||still()||!height||cursor<=0||cursor>=max)return;
+     const part=cursor-Math.floor(cursor);
+     const target=part<.145||part>.855?Math.round(cursor):
+       direction>0?Math.ceil(cursor):Math.floor(cursor);
+     go(target);
+   },135);
+ }
+ on(window,'wheel',e=>{
+   if(!e.ctrlKey&&Math.abs(e.deltaY)>Math.abs(e.deltaX)){
+     gesture(Math.sign(e.deltaY));settle();
+   }
+ },{passive:true});
+ on(window,'pointerdown',e=>{if(!e.target.closest('.pr-bar'))interrupt()},{passive:true});
+ // The original touch target can be detached as a scene changes.
+ // Listen on it directly so that releasing over a new title still settles.
+ let contact;
+ function endTouch(e){
+   if(e?.touches.length)return;
+   contact?.abort();touching=false;
+   if(direction)settle();else manual=false;
+ }
+ on(window,'touchstart',e=>{
+   if(e.target.closest('.pr-bar'))return;
+   contact?.abort();
+   contact=new AbortController();
+   touching=true;gesture();
+   for(const event of ['touchend','touchcancel']){
+     e.target.addEventListener(event,endTouch,{passive:true,signal:contact.signal});
+   }
+ },{passive:true});
+ on(document,'scrollend',()=>{if(touching&&manual)endTouch()},{passive:true});
+ on(window,'scroll',()=>{
+   if(!manual)return;
+   if(scrollY!==previousY)direction=Math.sign(scrollY-previousY);
+   previousY=scrollY;settle();
+ },{passive:true});
  on(window,'keydown',e=>{
    if(!story||e.defaultPrevented||e.metaKey||e.ctrlKey||e.altKey||editing(e.target))return;
    if(e.key===' '&&e.target.closest('button,a,summary'))return;
    if(!['ArrowDown','ArrowUp','PageDown','PageUp',' ','Home','End'].includes(e.key))return;
    const dir=['ArrowUp','PageUp'].includes(e.key)||(e.key===' '&&e.shiftKey)?-1:1;
-   if(scrollY>height*(max+.6)&&!['Home','End'].includes(e.key)&&(dir>0||scrollY>footer.offsetTop+8))return;
+   if(scrollY>height*max+viewport*.6&&!['Home','End'].includes(e.key)&&(dir>0||scrollY>footer.offsetTop+8))return;
    e.preventDefault();
-   if(e.repeat&&performance.now()-lastStep<500)return;
+   if(e.repeat&&performance.now()-lastStep<345)return;
    if(e.key==='Home'||e.key==='End')go(e.key==='Home'?0:max+1);
    else stepBy(dir);
  });
@@ -166,6 +216,6 @@ export function sequence(root,shared,on,still,resize){
   update,go,measure,stepBy,interrupt,
   get enabled(){return story},
   get progress(){return position},
-  destroy(){disposed=true;interrupt();mutation.disconnect();observer.disconnect();cancelAnimationFrame(syncFrame);root.classList.remove('pr-story','pr-detail','pr-at-end')}
+  destroy(){disposed=true;contact?.abort();interrupt();mutation.disconnect();observer.disconnect();cancelAnimationFrame(syncFrame);root.classList.remove('pr-story','pr-detail','pr-at-end')}
  };
 }

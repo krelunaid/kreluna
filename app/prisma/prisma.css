@@ -90,8 +90,13 @@ html:has(.pr-dialog[open]){overflow:hidden}
 .pr-aura{width:calc(var(--diam)*1.85);height:calc(var(--diam)*1.7);background:radial-gradient(ellipse at 48% 49%,rgb(var(--rgb)/.21),rgb(var(--rgb)/.064) 35%,transparent 68%);transform:scale(calc(1 + var(--shift)*.65))}
 .pr-poster{width:calc(var(--diam)*1.7826);aspect-ratio:1640/1240;background-size:contain;background-position:center;background-repeat:no-repeat;pointer-events:none;mask-image:linear-gradient(to right,transparent,#000 13%,#000 92%,transparent)}
 .pr-space{position:absolute;top:0;bottom:0;right:0;z-index:1;width:74%;height:100%;pointer-events:none;opacity:0;mask-image:linear-gradient(to right,transparent,#000 15%)}
-.pr-live .pr-poster,.pr-wait .pr-poster{visibility:hidden}
-.pr-live .pr-space{opacity:1;transition:opacity .39s ease-out}
+/* A lightweight first frame while the engine starts. The full posters remain
+   available without scripting, in reduced motion and when WebGL is unavailable. */
+html[data-pr-init] .prisma:not(.pr-detail):not(.pr-static) #main-content>.section-shell{display:none}
+html[data-pr-init] .prisma:not(.pr-static):not(.pr-live):not(.pr-paused) .pr-loading{opacity:1}
+html[data-pr-init] .prisma:not(.pr-static):not(.pr-paused) .pr-poster,
+.pr-live .pr-poster,.pr-wait .pr-poster{visibility:hidden;background-image:none!important}
+.pr-live .pr-space{opacity:1;transition:opacity .18s ease-out}
 .pr-loading{display:flex;gap:10px;align-items:center;font:700 1.5rem 'Space Grotesk';letter-spacing:.12em;opacity:0}
 .pr-loading svg{width:60px;height:60px;color:var(--accent)}
 .pr-wait .pr-loading{opacity:1}

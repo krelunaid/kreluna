@@ -97,6 +97,11 @@ export default function Intro({locale='it',children}:{locale?:ProjectLocale,chil
         if(e instanceof KeyboardEvent)menu.querySelector('summary')?.focus();
       }
     };
+    const menu=modal.current;
+    const dismiss=(e:MouseEvent)=>{
+      if(e.target instanceof Element && e.target.closest('a,button'))menu?.close();
+    };
+    menu?.addEventListener('click',dismiss);
     document.addEventListener('keydown',close);
     document.addEventListener('pointerdown',close);
     document.addEventListener('focusin',close);
@@ -106,9 +111,9 @@ export default function Intro({locale='it',children}:{locale?:ProjectLocale,chil
       root.querySelectorAll('.reveal').forEach(el=>el.classList.add('visible'));
     };
     let seen=false;
-    try{seen=sessionStorage.getItem('kreluna-intro')==='seen'}catch{}
+    try{seen=sessionStorage.getItem('kreluna-intro')==='seen'}catch{ /* Storage may be disabled. */ }
     if(!seen && !reduce.matches && !scrollY)root.classList.add('pr-wait');
-    const timer=setTimeout(()=>root.classList.remove('pr-wait'),3000);
+    const timer=setTimeout(()=>root.classList.remove('pr-wait'),1600);
     import('./motion.js').then(({mount})=>{
       if(disposed)return;
       dispose=mount(root,shared);
@@ -119,6 +124,7 @@ export default function Intro({locale='it',children}:{locale?:ProjectLocale,chil
       clearTimeout(timer);disposed=true;dispose?.();
       window.removeEventListener('kreluna-consent-change',consent);consent();
       shared.sound?.close();shared.sound=null;
+      menu?.removeEventListener('click',dismiss);
       document.removeEventListener('keydown',close);
       document.removeEventListener('pointerdown',close);
       document.removeEventListener('focusin',close);
@@ -165,7 +171,7 @@ export default function Intro({locale='it',children}:{locale?:ProjectLocale,chil
         <button className="pr-menu-button" aria-label={t.menu} aria-haspopup="dialog" onClick={()=>modal.current?.showModal()}><i/><i/></button>
       </div>
     </header>
-    <dialog className="pr-dialog" ref={modal} aria-label={t.menu} onClick={(e)=>{if((e.target as Element).closest('a,button'))modal.current?.close()}}>
+    <dialog className="pr-dialog" ref={modal} aria-label={t.menu}>
       <div><Wordmark/><button aria-label={t.close}>×</button></div>
       <nav aria-label={t.menu}><a href={services}>{t.services}</a><a href={projects}>{t.all}</a>{links}{software}<a href={t.companyUrl}>{t.company}</a><a href={t.contact}>{t.talk}</a></nav>
       {langs}
@@ -180,7 +186,7 @@ export default function Intro({locale='it',children}:{locale?:ProjectLocale,chil
       </div>
       <div className="pr-content">
         <div className="pr-copy" aria-live="polite" aria-atomic="true">
-          <div key={index} className="pr-copy-in">
+          <div className="pr-copy-in">
             <div className="pr-label">{label}</div>
             <h1>{title.map((line,i,lines)=>i===lines.length-1?<em key={line}>{line}</em>:<span key={line}>{line}{' '}</span>)}</h1>
             <p>{lead}</p>

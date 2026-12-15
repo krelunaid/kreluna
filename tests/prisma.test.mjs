@@ -108,3 +108,18 @@ test('Story anchors and long-form reading mode are available in all locales',asy
     assert.match(html,/class="pr-return" href="#scena-1"/);
   }
 });
+
+test('Matched geometry retains complete contours and repeats the last part only for padding',()=>{
+  let size;
+  for(let id=0;id<8;id++){
+    const buf=makeMesh(id,true);
+    size??=buf.length;
+    assert.equal(buf.length,size);
+    assert.ok(buf.every(Number.isFinite));
+    const stride=size/3;
+    const matches=(a,b)=>buf.subarray(a*stride,(a+1)*stride).every((v,k)=>v===buf[b*stride+k]);
+    const parts=[1,3,1,1,2,2,3,2][id];
+    assert.equal(matches(0,1),parts===1);
+    assert.equal(matches(1,2),parts<3);
+  }
+});
