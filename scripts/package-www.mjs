@@ -51,6 +51,11 @@ for (const path of [...editorial, "/robots.txt", "/sitemap.xml"]) {
 const home = await readFile(join(out, "index.html"), "utf8");
 if (!home.includes('class="pr-scenes"') || !home.includes('rel="canonical" href="' + site + '"')) throw Error("Wrong homepage");
 await copyFile("deploy/www-worker.mjs", join(out, "_worker.js"));
+// Fingerprinted bundles and artwork are served directly from the Pages CDN.
+await writeFile(join(out, "_routes.json"), JSON.stringify({
+  version: 1, include: ["/*"],
+  exclude: ["/_next/static/*", "/prisma/*", "/fonts/*", "/assets/*", "/citybeam/ny-d020/*"],
+}));
 const files = await readdir(out, { recursive: true, withFileTypes: true });
 console.log("www.kreluna.it", files.filter(f => f.isFile() && f.name.endsWith(".html")).length, "pagine HTML");
 for (const file of files) {
