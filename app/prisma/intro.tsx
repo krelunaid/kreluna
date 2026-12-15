@@ -119,6 +119,11 @@ export default function Intro({locale='it',children}:{locale?:ProjectLocale,chil
     const shared=state.current;
     shared.index=i;shared.engine?.change();shared.sound?.theme(i);choose(i);
   };
+  const toggleMotion=()=>{
+    self.current?.closest(".prisma")?.classList.toggle("pr-paused",!paused);
+    state.current.engine?.pause(!paused);
+    pause(!paused);
+  };
   const toggle=async()=>{
     try{
       const current=state.current;
@@ -143,6 +148,9 @@ export default function Intro({locale='it',children}:{locale?:ProjectLocale,chil
       <details className="pr-language"><summary aria-label={t.lang}>{locale.toUpperCase()}<svg width="12" height="8" viewBox="0 0 12 8" aria-hidden="true"><path d="m1 1 5 5 5-5" fill="none" stroke="currentColor" strokeWidth="1.5"/></svg></summary><div>{langs}</div></details>
       </nav>
       <div className="pr-controls">
+        <button className="pr-section-pause" aria-label={paused?t.resume:t.pause} title={paused?t.resume:t.pause} onClick={toggleMotion}>
+          <svg width="13" height="13" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true"><path d={paused?'M3 1v12l10-6Z':'M3 1h2.5v12H3zm5.5 0H11v12H8.5z'}/></svg>
+        </button>
         <button className="pr-audio" onClick={toggle} disabled={unavailable} aria-pressed={audio} aria-label={t.sound}>
           <span aria-hidden="true">{[7,15,22,12,18,8].map((h,i)=><i key={i} style={{height:h,animationDelay:-i*.18+'s'}}/>)}</span>
           <span>{t.sound} <b>{unavailable?'—':audio?'On':'Off'}</b></span>
@@ -185,7 +193,7 @@ export default function Intro({locale='it',children}:{locale?:ProjectLocale,chil
         <div role="group" aria-label={t.projects} className="pr-scenes">
           {names.map((name,i)=><button key={name} onClick={()=>select(i)} aria-pressed={index===i}>{mark(i)}{name}</button>)}
         </div>
-        <button className="pr-pause" aria-label={paused?t.resume:t.pause} title={paused?t.resume:t.pause} onClick={()=>{self.current?.closest(".prisma")?.classList.toggle("pr-paused",!paused);state.current.engine?.pause(!paused);pause(!paused)}} disabled={unsupported}>
+        <button className="pr-pause" aria-label={paused?t.resume:t.pause} title={paused?t.resume:t.pause} onClick={toggleMotion} disabled={unsupported}>
           <svg width="13" height="13" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true"><path d={paused?'M3 1v12l10-6Z':'M3 1h2.5v12H3zm5.5 0H11v12H8.5z'}/></svg>
         </button>
       </div>

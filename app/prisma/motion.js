@@ -1,3 +1,4 @@
+import {artwork} from './artwork.js';
 import {ribbon} from './ribbon.js';
 import {createScene,palette} from './scene.js';
 import {plume} from './smoke.js';
@@ -15,8 +16,10 @@ export function mount(root,shared){
   let quality=lite?.52:1,layout,scroll=0,paused=system.matches,failed=false,ready=false;
   let drag=null,dx=0,dy=0,rx=0,ry=0,x=0,y=0,tx=0,ty=0,cx=0,cy=0,active=0,hover=null;
   let subject=shared.index,phase=1,burst=0,opening=0,pitch=0,yaw=0,energy=0;
+  const chapters=artwork(root,true,0,()=>shared.sound?.sample());
+  chapters.play(!paused);
   let scrollFrame=0;
-  const watched=[...root.querySelectorAll('.citybeam-home, .statement, .upcoming-projects, .editorial-method, .closing')];
+  const watched=[...root.querySelectorAll('.citybeam-home, .citybeam-home-photo, .statement, .upcoming-projects, .cosmora-feature, .upcoming-image, .editorial-method, .home-steps li, .closing')];
   const still=()=>paused||system.matches;
   function showPoster(){
     root.classList.remove('pr-live','pr-wait');
@@ -39,12 +42,14 @@ export function mount(root,shared){
     edges.draw(scrollY,!still());
     scroll=still()?0:clamp(scrollY/hero.offsetHeight);
     root.classList.toggle('pr-down',scrollY>35);
+    root.classList.toggle('pr-chapters',scrollY>hero.offsetHeight*.8);
     hero.style.setProperty('--shift',scroll.toFixed(4));
     for(const node of watched){
       const r=node.getBoundingClientRect();
       if(r.bottom<0 || r.top>innerHeight) continue;
       const t=still()?.5:clamp((innerHeight-r.top)/(innerHeight+r.height));
       node.style.setProperty('--progress',t.toFixed(4));
+      if(node.matches('.home-steps li'))node.style.setProperty('--step-near',(still()?1:1-clamp(Math.abs(t-.45)*3.65)).toFixed(3));
     }
   }
   function scrollUpdate(){if(!scrollFrame)scrollFrame=requestAnimationFrame(paintScroll)}
@@ -201,7 +206,7 @@ export function mount(root,shared){
   shared.engine={
     change(){phase=0;dx=0;dy=0;burst=.42;queue()},
     pause(value){
-      paused=value;leave();last=0;root.classList.toggle('pr-paused',value);
+      paused=value;chapters.play(!still());leave();last=0;root.classList.toggle('pr-paused',value);
       if(still()){showPoster();cancelAnimationFrame(frame);frame=0}
       else {subject=shared.index;phase=1;init()}
       paintScroll();
@@ -210,6 +215,6 @@ export function mount(root,shared){
   return ()=>{
     stop.abort();observer.disconnect();sizes.disconnect();resetHover();
     cancelAnimationFrame(frame);cancelAnimationFrame(scrollFrame);
-    fx?.destroy();edges.remove();shared.engine=null;
+    fx?.destroy();edges.remove();chapters.dispose();shared.engine=null;
   };
 }

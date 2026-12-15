@@ -151,6 +151,7 @@ test("renders the dedicated Velvet Table concept page", async () => {
   const response = await render("/velvet-table");
   assert.equal(response.status, 200);
   const html = await response.text();
+  assert.ok(html.includes('href="/prisma/chapters.css"'));
   assert.match(html, /La sera, scelta/i);
   assert.match(html, /Velvet Table non è ancora un servizio attivo/i);
   assert.match(html, /id="lista-attesa"/i);

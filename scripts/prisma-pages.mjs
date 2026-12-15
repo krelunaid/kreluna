@@ -13,7 +13,7 @@ const result=await build({configFile:false,publicDir:false,logLevel:'error',buil
 const entry=(Array.isArray(result)?result[0]:result).output.find(v=>v.type==='chunk'&&v.isEntry);
 if(!entry)throw new Error('Empty visual module');
 await writeFile(join(root,'prisma','inner-v1.js'),entry.code);
-const tags='<link rel="stylesheet" href="/prisma/inner-v1.css"><script defer src="/prisma/inner-v1.js"></script>';
+const tags='<link rel="stylesheet" href="/prisma/inner-v1.css"><link rel="stylesheet" href="/prisma/chapters.css"><script defer src="/prisma/inner-v1.js"></script>';
 for(const rel of files){
   const file=join(root,rel);
   const original=await readFile(file,'utf8');

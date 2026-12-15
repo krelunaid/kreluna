@@ -105,6 +105,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         {isFront && <script dangerouslySetInnerHTML={{__html:"try{if(!localStorage.getItem('kreluna-cookie-choice'))document.documentElement.dataset.prConsent='pending'}catch{}"}} />}
         {isFront && <style id="prisma-styles" dangerouslySetInnerHTML={{ __html: prismaStyles }} />}
         <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
+        <link rel="stylesheet" href="/prisma/chapters.css"/>
       </head>
       <body>
         {children}

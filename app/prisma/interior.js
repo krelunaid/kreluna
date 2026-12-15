@@ -1,3 +1,4 @@
+import {artwork} from './artwork.js';
 import {ribbon} from './ribbon.js';
 import {createScene,palette} from './scene.js';
 import {plume} from './smoke.js';
@@ -63,6 +64,7 @@ export function interior(path=location.pathname) {
     stage.style.setProperty('--kr-fallback','url(/prisma/mark-'+sceneId+'.webp)');
   }
   let scene,sound,flow,paused=false,visible=false,raf=0,paint=0,last=0;
+  const chapters=artwork(page,false,sceneId,()=>sound?.sample());
   let clock=1.5,energy=0,ux=0,uy=0,px=0,py=0,tx=0,ty=0,cx=0,cy=0,active=false;
   let angle=0,scroll=0,rect,ratio=1,coast=0,drag=null,spin=0,frames=0,slow=0,poor=lite;
   let magnet,burst=0;
@@ -134,7 +136,7 @@ export function interior(path=location.pathname) {
     resize();
   }
   function setPaused(value){
-    paused=value||reduce.matches;
+    paused=value||reduce.matches;chapters.play(!paused);
     page.classList.toggle('kr-still',paused);
     pause.setAttribute('aria-label',copy[paused?2:1]);
     pause.title=copy[paused?2:1];
@@ -230,7 +232,7 @@ export function interior(path=location.pathname) {
   return ()=>{
     stop.abort();consentObserver.disconnect();obs.disconnect();sizeWatcher.disconnect();
     cancelAnimationFrame(raf);cancelAnimationFrame(paint);clearMagnet();
-    scene?.destroy();sound?.close();edges.remove();
+    scene?.destroy();sound?.close();edges.remove();chapters.dispose();
     for(const el of [stage,controls,focus,mist,meter])el?.remove();
     page.classList.remove('kr-inner','kr-still');delete page.dataset.kr;
     items.forEach(n=>{n.classList.remove('kr-seen');n.style.removeProperty('--kr-progress')});

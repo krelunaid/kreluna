@@ -42,7 +42,7 @@ test('All standalone HTML files include one copy of the visual engine and preser
   for(const path of pages){
     const source=await readFile('public/'+path,'utf8');
     const page=await readFile('dist/client/'+path,'utf8');
-    const link='<link rel="stylesheet" href="/prisma/inner-v1.css"><script defer src="/prisma/inner-v1.js"></script>';
+    const link='<link rel="stylesheet" href="/prisma/inner-v1.css"><link rel="stylesheet" href="/prisma/chapters.css"><script defer src="/prisma/inner-v1.js"></script>';
     assert.ok(page.includes(link),path);
     assert.ok(page.replace(link,'')===source,path);
   }
@@ -50,5 +50,26 @@ test('All standalone HTML files include one copy of the visual engine and preser
     const page=await readFile('dist/client/'+path,'utf8');
     assert.ok(page.includes('/prisma/inner-v1.css'));
     assert.ok(!page.includes('/prisma/inner-v1.js'));
+  }
+});
+
+test('The chapter illustrations and motion controls are present across languages and page types',async()=>{
+  for(const locale of ['index','en','es','de','fr']){
+    const html=await readFile('dist/client/'+locale+'.html','utf8');
+    assert.match(html,/href="\/prisma\/chapters.css"/);
+    assert.match(html,/class="pr-section-pause"/);
+  }
+  for(const page of ['contatti','citybeam','cosmora','risorse']){
+    const html=await readFile('dist/client/'+page+'.html','utf8');
+    assert.match(html,/href="\/prisma\/chapters.css"/);
+  }
+  const styles=await readFile('dist/client/prisma/chapters.css','utf8');
+  assert.match(styles,/prefers-reduced-motion:reduce/);
+  const staticModule=await readFile('dist/client/prisma/inner-v1.js','utf8');
+  assert.ok(staticModule.includes('drawElementsInstanced'));
+  for(let i=0;i<10;i++){
+    const image=await readFile('dist/client/prisma/form-'+i+'.webp');
+    assert.equal(image.toString('ascii',8,12),'WEBP');
+    assert.ok(image.length>3000);
   }
 });
