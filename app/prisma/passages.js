@@ -1,3 +1,4 @@
+import {sets} from './itinerary.js';
 import {createScene} from './scene.js';
 import {createPlayhead} from './playhead.js';
 
@@ -6,7 +7,6 @@ const ease=t=>t*t*(3-2*t);
 const ramp=(a,b,t)=>ease(clamp((t-a)/(b-a)));
 
 // IDs correspond to the same destinations and sets used in the home story.
-const sets=[-1,0,1,2,6,5,4,3];
 const stops=[
   [7,6,4],[1,6,4],[2,5,4],[3,5,4],
   [4,6,5],[5,7,4],[6,7,4],[7,6,4]
