@@ -8,12 +8,13 @@ import {plume} from './smoke.js';
 const clamp=(t,min=0,max=1)=>Math.max(min,Math.min(max,t));
 const ease=t=>t*t*(3-2*t);
 const ramp=(a,b,t)=>ease(clamp((t-a)/(b-a)));
-export function mount(root,shared){
+export function mount(root,shared,reader){
   const $=s=>root.querySelector(s);
-  const projects=root.classList.contains('pr-catalogue');
-  const route=projects?catalogue.marks:homeRoute;
-  const flightId=i=>projects?(catalogue.flights[i]??-1):i;
-  const edges=ribbon(root,true);
+  const itinerary=reader??(root.classList.contains('pr-catalogue')?catalogue:null);
+  const route=itinerary?.marks??homeRoute;
+  const flightId=i=>itinerary?(itinerary.flights[i]??-1):i;
+  // Long-form pages already own the pointer, sound and chapter effects.
+  const edges=reader?null:ribbon(root,true);
   const hero=$('.pr-stage'),area=$('.pr-object'),canvas=$('.pr-space'),cursor=$('.pr-cursor');
   const stop=new AbortController(),on=(el,event,cb,options={})=>el.addEventListener(event,cb,{signal:stop.signal,...options});
   const system=matchMedia('(prefers-reduced-motion: reduce)'),fine=matchMedia('(hover:hover) and (pointer:fine)');
@@ -23,16 +24,16 @@ export function mount(root,shared){
   let quality=lite?.52:touch?.78:1,layout,paused=system.matches,failed=false,ready=false;
   let drag=null,dx=0,dy=0,rx=0,ry=0,x=0,y=0,tx=0,ty=0,cx=0,cy=0,active=0,hover=null;
   let position=shared.index,subject=shared.index,burst=0,opening=0,pitch=0,yaw=0,energy=0;
-  const chapters=artwork(root,true,0,()=>shared.sound?.sample());
-  chapters.play(!paused);
+  const chapters=reader?null:artwork(root,true,0,()=>shared.sound?.sample());
+  chapters?.play(!paused);
   let scrollFrame=0,warm=0;
   const watched=[...root.querySelectorAll('.citybeam-home, .citybeam-home-photo, .statement, .upcoming-projects, .cosmora-feature, .upcoming-image, .editorial-method, .home-steps li, .closing')];
   const still=()=>paused||system.matches;
-  const book=sequence(root,shared,on,still,sizeCanvas);
+  const book=sequence(root,shared,on,still,sizeCanvas,reader?.start);
   function showPoster(){
     root.classList.remove('pr-live','pr-wait');
     root.classList.add('pr-static');
-    cursor.style.opacity=0;
+    if(cursor)cursor.style.opacity=0;
     smoke?.reset();book.update(true);
   }
   function size(){
@@ -50,7 +51,7 @@ export function mount(root,shared){
   function paintScroll(){
     scrollFrame=0;
     book.update();
-    edges.draw(scrollY,!still()&&!book.enabled);
+    edges?.draw(scrollY,!still()&&!book.enabled);
     root.classList.toggle('pr-down',!book.enabled||root.classList.contains('pr-at-end'));
     root.classList.toggle('pr-chapters',!book.enabled||root.classList.contains('pr-at-end'));
     if(book.enabled)return;
@@ -76,7 +77,7 @@ export function mount(root,shared){
     last=now;
     const chase=1-Math.exp(-dt*7),follow=1-Math.exp(-dt*15);
     cx+=(tx-cx)*follow;cy+=(ty-cy)*follow;
-    if(active>0){
+    if(active>0&&cursor){
       const wide=clamp(Math.abs(cx-tx)/130),high=clamp(Math.abs(cy-ty)/130);
       cursor.style.transform='translate3d('+cx+'px,'+cy+'px,0) translate(-50%,-50%) scale('+(1+wide*.4)+','+(1+high*.4)+')';
     }
@@ -144,13 +145,13 @@ export function mount(root,shared){
     if(still()||failed){showPoster();return}
     try{fx=fx||createScene(canvas,true,touch?96:128)}catch{fx=null}
     if(!fx){failed=true;showPoster();return}
-    if(!lite && fine.matches && quality>.55)smoke=smoke||plume($('.pr-mist'));
+    if(!reader && !lite && fine.matches && quality>.55)smoke=smoke||plume($('.pr-mist'));
     sizeCanvas();ready=false;
     queue();
   }
   function resetHover(){if(hover){hover.style.translate='';hover=null}}
   function move(e){
-    if(still()||failed)return;
+    if(still()||failed||reader&&!root.contains(e.target)&&!drag)return;
     const mouse=e.pointerType==='mouse'&&fine.matches;
     // Leave vertical swipes entirely to Safari. Only an intentional
     // horizontal drag on the object should rotate it or emit particles.
@@ -170,7 +171,7 @@ export function mount(root,shared){
       dx=drag.x+(tx-drag.px)*.011;
       dy=clamp(drag.y+(ty-drag.py)*.008,-1.25,1.25);
     }
-    if(mouse){
+    if(mouse&&cursor){
       const item=e.target.closest('a,button,summary,input,select');
       const inside=e.target===area;
       cursor.style.opacity=inside||item?'1':'.65';
@@ -185,7 +186,7 @@ export function mount(root,shared){
     }
     queue();
   }
-  function leave(){active=0;cursor.style.opacity='0';resetHover()}
+  function leave(){active=0;if(cursor)cursor.style.opacity='0';resetHover()}
   on(area,'pointerdown',e=>{
     if(still()||failed||!e.isPrimary||e.button!==0)return;
     drag={id:e.pointerId,x:dx,y:dy,px:e.clientX,py:e.clientY,pending:e.pointerType==='touch'};
@@ -212,11 +213,11 @@ export function mount(root,shared){
     if(!e.detail){dx+=Math.PI*2;burst=1}
     shared.sound?.click();
   });
-  on(root,'pointerover',e=>{
+  if(!reader)on(root,'pointerover',e=>{
     const item=e.target.closest('a,button,summary');
     if(item&&!item.contains(e.relatedTarget)&&e.pointerType==='mouse')shared.sound?.hover();
   });
-  on(root,'click',e=>{
+  if(!reader)on(root,'click',e=>{
     if(e.target.closest('a,summary,.pr-menu-button'))shared.sound?.click();
   });
   on(window,'scroll',scrollUpdate,{passive:true});
@@ -246,7 +247,7 @@ export function mount(root,shared){
   shared.engine={
     jump:book.go,stepBy:book.stepBy,
     pause(value){
-      paused=value;chapters.play(!still());leave();last=0;root.classList.toggle('pr-paused',value);
+      paused=value;chapters?.play(!still());leave();last=0;root.classList.toggle('pr-paused',value);
       if(still()){book.interrupt();showPoster();cancelAnimationFrame(frame);frame=0}
       else {subject=shared.index;position=book.progress;init()}
       book.update(true);paintScroll();
@@ -256,6 +257,6 @@ export function mount(root,shared){
     stop.abort();observer.disconnect();sizes.disconnect();resetHover();
     cancelAnimationFrame(frame);cancelAnimationFrame(scrollFrame);
     if(warm>0)clearTimeout(warm);
-    fx?.destroy();edges.remove();chapters.dispose();book.destroy();shared.engine=null;
+    fx?.destroy();edges?.remove();chapters?.dispose();book.destroy();shared.engine=null;
   };
 }

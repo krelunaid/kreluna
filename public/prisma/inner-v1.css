@@ -275,3 +275,116 @@ body:has(#main>.languages) header nav a:hover{color:var(--kr-color)}
    width:100%;height:clamp(150px,30svh,325px);margin:0 auto 18px;aspect-ratio:auto
  }
 }
+
+/* The pinned index shares the home timeline and its mobile rail (chapters.css).
+   Its typography lives here so static guides need no home page stylesheet. */
+@font-face{font-family:PrReader;src:url(/fonts/inter-latin.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:PrDisplay;src:url(/fonts/newsreader-500-italic.woff2) format("woff2");font-style:italic;font-weight:500;font-display:swap}
+@font-face{font-family:PrMono;src:url(/fonts/ibm-plex-mono-500.woff2) format("woff2");font-weight:400 500;font-display:swap}
+.pr-reader{
+ --sans:PrReader,system-ui,sans-serif;--mono:PrMono,monospace;--lime:#c4f455;
+ --gutter:var(--kr-gutter);--head:clamp(72px,10svh,96px);
+ display:block;position:relative;overflow:clip;isolation:isolate;
+ padding:0;margin:0;width:100%;max-width:none;
+ background:#090b0a;color:#f7f8f3;font:400 1rem/1.3 var(--sans);text-align:left;
+}
+.pr-reader *,.pr-reader *::before,.pr-reader *::after{box-sizing:border-box}
+.pr-reader button,.pr-reader a{padding:0;margin:0;background:none;color:inherit;text-decoration:none;border:0;cursor:pointer;font:inherit;width:auto;min-width:0;box-shadow:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.pr-reader :focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+.pr-reader.pr-story .pr-sequence{height:calc(100vh + 68vh * var(--steps));height:calc(100dvh + 68svh * var(--steps))}
+.pr-reader .pr-stage{
+ --accent:var(--lime);--rgb:196 244 85;display:grid;grid-template-columns:minmax(0,1fr);
+ padding:var(--head) var(--gutter) 0;isolation:isolate;overflow:hidden;
+ background:radial-gradient(ellipse at 68% 45%,#151914,transparent 58%),#090b0a;
+}
+.pr-reader [data-scene="1"]{--accent:#80dcff;--rgb:85 198 255}
+.pr-reader [data-scene="2"]{--accent:#e0acff;--rgb:206 128 255}
+.pr-reader [data-scene="3"]{--accent:#ffbd7d;--rgb:255 153 72}
+.pr-reader .pr-header{display:flex;align-items:center;gap:32px;position:absolute;inset:0 0 auto;z-index:8;height:var(--head);padding:0 calc(var(--gutter) + 115px) 0 var(--gutter);font-size:.92rem;font-weight:500}
+.pr-reader .pr-brand{display:inline-flex;align-items:center;gap:9px;letter-spacing:.015em;font:720 1.36rem/1 var(--sans);margin-right:auto}
+.pr-reader .pr-brand svg{width:35px;height:36px}
+.pr-reader .pr-header .pr-contact{padding:11px 20px;border:1px solid #fff6;border-radius:26px}
+.pr-reader .pr-header a:hover{color:var(--accent)}
+.kr-reading .kr-dock{top:clamp(36px,5svh,48px);bottom:auto!important;right:var(--kr-gutter);transform:translateY(-50%);box-shadow:none;background:#090b0a52}
+.kr-reading .kr-meter{visibility:hidden}
+.pr-reader .pr-content{display:grid;grid-template-columns:48% 52%;align-items:center}
+.pr-reader .pr-copy{position:relative;z-index:3;min-width:0}
+.pr-reader .pr-label{display:flex;align-items:center;gap:12px;text-transform:uppercase;color:var(--accent);font:500 .8rem/1.35 var(--mono);letter-spacing:.13em}
+.pr-reader .pr-label:before{content:"";width:34px;height:1px;background:currentColor}
+.pr-reader .pr-title{
+ --size:min(5.5vw,9.5svh);font:500 var(--size)/1.01 var(--sans);letter-spacing:-.06em;
+ margin:.27em 0 0 -.044em;overflow-wrap:anywhere;text-wrap:balance;hyphens:auto;
+}
+.pr-reader .pr-title[data-size=medium]{--size:min(4.55vw,8svh)}
+.pr-reader .pr-title[data-size=long]{--size:min(3.9vw,7.1svh)}
+.pr-reader .pr-title em{color:var(--accent);font:italic 500 1.08em/.96 PrDisplay,Georgia,serif;letter-spacing:-.04em}
+.pr-reader .pr-title[data-brand=true] em{font:inherit}
+.pr-reader .pr-copy p{font:400 clamp(1.02rem,1.3vw,1.34rem)/1.5 var(--sans);letter-spacing:-.015em;max-width:29em;color:#c7c9c4;margin:clamp(13px,2svh,25px) 0 0;text-wrap:pretty}
+.pr-reader .pr-copy p:empty{display:none}
+.pr-reader .pr-title[data-brand=true]+p{font:italic 500 min(2.7vw,4.2svh)/1.1 PrDisplay,Georgia,serif;color:#f7f8f3;letter-spacing:-.03em}
+.pr-reader .pr-actions{display:flex;margin-top:clamp(22px,4svh,40px)}
+.pr-reader .pr-main{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:54px;padding:0 25px;border-radius:40px;background:var(--accent);color:#0d130d;font:600 1rem/1.1 var(--sans)}
+.pr-reader .pr-main span+span{font-size:1.28em;font-weight:400;transition:transform .28s}
+.pr-reader .pr-main:hover{background:#fff}
+.pr-reader .pr-main:hover span+span{transform:translate(2px,-2px)}
+.pr-reader .pr-visual{position:relative;height:100%}
+.pr-reader :is(.pr-aura,.pr-object,.pr-poster,.pr-gesture){position:absolute;left:50%;top:50%;translate:-50% -50%}
+.pr-reader .pr-aura{width:calc(var(--diam)*1.85);height:calc(var(--diam)*1.7);background:radial-gradient(ellipse at 48% 49%,rgb(var(--rgb)/.21),rgb(var(--rgb)/.064) 35%,transparent 68%)}
+.pr-reader .pr-poster{width:calc(var(--diam)*1.7826);aspect-ratio:1640/1240;background:no-repeat center/contain;pointer-events:none;mask-image:linear-gradient(to right,transparent,#000 13%,#000 92%,transparent)}
+.pr-reader .pr-space{position:absolute;inset:0;z-index:1;max-width:none;width:100%;height:100%;pointer-events:none;opacity:0}
+.pr-reader.pr-live .pr-poster{visibility:hidden;background-image:none!important}
+.pr-reader.pr-live .pr-space{opacity:1;transition:opacity .18s ease-out}
+.pr-reader .pr-object{width:var(--diam);height:var(--diam);border-radius:50%;z-index:4;touch-action:pan-y;cursor:grab}
+.pr-reader.pr-hold .pr-object{cursor:grabbing}
+.pr-reader.pr-static .pr-object{display:none}
+.pr-reader .pr-gesture{top:auto;bottom:0;translate:-50% 0;white-space:nowrap;font:.8125rem var(--sans);color:#b3b9ab;z-index:2;pointer-events:none;opacity:0}
+.pr-reader .pr-bar{display:flex;align-items:center}
+.pr-reader .pr-bar .pr-scenes button{position:relative}
+.pr-reader .pr-scenes button:before{content:"";position:absolute}
+.pr-reader .pr-bar .pr-arrow{font:400 1.22rem/1 var(--sans)}
+.pr-reader .pr-bar .pr-scroll{color:#d2d6d1}
+#pr-document{height:0;outline:0;scroll-margin:0}
+.kr-inner main :is([id^=pr-section-],.citybeam-enquiry,.velvet-waitlist-form){scroll-margin-top:96px}
+@media(max-width:980px){
+ .pr-reader .pr-contact{display:none}
+}
+@media(max-width:760px),(max-aspect-ratio:4/5){
+ .pr-reader{--gutter:clamp(18px,6vw,42px);--head:clamp(60px,8.5svh,78px)}
+ .pr-reader .pr-header{font-size:.82rem;gap:12px;padding-right:calc(var(--gutter) + 97px)}
+ .pr-reader .pr-brand{font-size:1rem;gap:6px}
+ .pr-reader .pr-brand svg{width:27px;height:28px}
+ .kr-reading .kr-dock{top:clamp(30px,4.25svh,39px);right:clamp(18px,6vw,42px)}
+ .pr-reader .pr-gesture{display:none}
+ .pr-reader .pr-title{--size:min(11.25vw,6.45svh)}
+ .pr-reader .pr-title[data-size=medium]{--size:min(9.4vw,5.25svh)}
+ .pr-reader .pr-title[data-size=long]{--size:min(8.3vw,4.68svh)}
+ .pr-reader .pr-stage .pr-copy .pr-title[data-brand=true]+p{font-size:min(6.6vw,3.8svh);line-height:1.08}
+ .pr-reader .pr-stage[data-banner] .pr-copy .pr-title{font-size:calc(var(--size)*.88)}
+ .pr-reader .pr-stage[data-banner] .pr-copy .pr-title[data-brand=false]+p{display:none}
+}
+@media(max-height:650px){
+ .kr-reading .kr-dock{top:27px}
+ .pr-reader .pr-copy p{display:none}
+}
+@media(max-width:355px){
+ .pr-reader .pr-header .pr-index{display:none}
+}
+@media(max-height:540px) and (orientation:landscape){
+ .pr-reader .pr-stage .pr-title{font-size:min(5vw,7.15svh)}
+ .pr-reader .pr-stage .pr-actions .pr-main{min-height:35px}
+ .pr-reader .pr-stage[data-banner] .pr-label,.pr-reader .pr-gesture{display:none}
+}
+/* Keep product navigation anchored to its own page. Consent settings
+   follow the document just as on the home and project collection pages. */
+body.kr-inner > .velvet-page{position:relative}
+body.kr-inner:has(.pr-reader) .cookie-settings-trigger{position:static;margin:0 0 32px var(--kr-gutter)}
+.kr-inner main :is(h2[id],a[id^=pr-section-]){scroll-margin-top:96px}
+@media(max-width:365px) and (max-height:650px){
+ .pr-reader.pr-story .pr-stage[data-banner] .pr-content{padding-bottom:10px}
+ .pr-reader.pr-story .pr-stage[data-banner] .pr-title{font-size:calc(var(--size)*.8)}
+ .pr-reader.pr-story .pr-stage[data-banner] .pr-actions{margin-top:8px}
+ .pr-reader.pr-story .pr-stage[data-banner] .pr-visual>*{--diam:min(48vw,98cqh)}
+}
+@media(max-height:540px) and (orientation:landscape){
+ .pr-reader.pr-story .pr-stage[data-banner] .pr-visual{--diam:35svh}
+}

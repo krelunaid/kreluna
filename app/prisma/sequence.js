@@ -4,12 +4,12 @@ const clamp=(v,lo,hi)=>Math.max(lo,Math.min(v,hi));
 
 // Native document scrolling tracks the finger. Nothing here owns touchmove,
 // navigation history or links to the original long-form content.
-export function sequence(root,shared,on,still,resize){
+export function sequence(root,shared,on,still,resize,documentStart){
  const hero=root.querySelector('.pr-stage'),track=root.querySelector('.pr-sequence');
  const dialog=root.querySelector('.pr-dialog');
  const main=root.querySelector('main');
  const frames=[...root.querySelectorAll('.pr-frame')];
- const footer=root.querySelector('footer');
+ const footer=documentStart||root.querySelector('footer');
  const copy=hero.querySelector('.pr-copy'),up=hero.querySelector('.pr-up');
  const segments=[...hero.querySelectorAll('.pr-scenes button')];
  const max=segments.length-1;
@@ -22,7 +22,7 @@ export function sequence(root,shared,on,still,resize){
  function measure(){
    viewport=hero.getBoundingClientRect().height;
    height=(track.getBoundingClientRect().height-viewport)/max;
-   const banner=document.querySelector('.cookie-banner:not([hidden])');
+   const banner=document.querySelector('.cookie-banner:not([hidden]),.cb-cookie:not([hidden])');
    const gap=banner?Math.max(0,innerHeight-banner.getBoundingClientRect().top):0;
    hero.style.setProperty('--consent-space',Math.round(gap)+'px');
    hero.toggleAttribute('data-banner',gap>0);
@@ -68,7 +68,7 @@ export function sequence(root,shared,on,still,resize){
    const hash=location.hash.slice(1);
    const anchor=document.getElementById(hash);
    const step=hash.match(/^scena-([1-8])$/);
-   const detail=anchor&&main.contains(anchor)&&!track.contains(anchor)&&main!==anchor;
+   const detail=!documentStart&&anchor&&main.contains(anchor)&&!track.contains(anchor)&&main!==anchor;
    story=!detail;
    root.classList.toggle('pr-story',story);
    root.classList.toggle('pr-detail',!story);
@@ -79,7 +79,10 @@ export function sequence(root,shared,on,still,resize){
    syncFrame=requestAnimationFrame(()=>{
     if(disposed)return;
     measure();
-    if(story){
+    if(documentStart&&anchor&&!root.contains(anchor)){
+     // The new track precedes the document. Preserve incoming deep links.
+     anchor.scrollIntoView({block:'start',behavior:'instant'});
+    }else if(story){
      if(step&&Number(step[1])<=max+1)go(Number(step[1])-1,true);
      else if(hash==='top'||hash==='main-content'||!start)go(0,true);
     }else{
@@ -202,6 +205,7 @@ export function sequence(root,shared,on,still,resize){
    previousY=scrollY;settle();
  },{passive:true});
  on(window,'keydown',e=>{
+   if(documentStart&&(scrollY>height*max+2||e.key==='End'||(e.target!==document.body&&!root.contains(e.target))))return;
    if(!story||e.defaultPrevented||e.metaKey||e.ctrlKey||e.altKey||editing(e.target))return;
    if(e.key===' '&&e.target.closest('button,a,summary'))return;
    if(!['ArrowDown','ArrowUp','PageDown','PageUp',' ','Home','End'].includes(e.key))return;
@@ -212,14 +216,14 @@ export function sequence(root,shared,on,still,resize){
    if(e.key==='Home'||e.key==='End')go(e.key==='Home'?0:max+1);
    else stepBy(dir);
  });
- on(window,'hashchange',sync);
+ if(!documentStart)on(window,'hashchange',sync);
  on(window,'resize',measure);
  on(window,'kreluna-consent-change',measure);
  const observer=new ResizeObserver(measure);
  observer.observe(track);
  let bar;
  function consent(){
-   const current=document.querySelector('.cookie-banner');
+   const current=document.querySelector('.cookie-banner,.cb-cookie');
    if(current!==bar){
     if(bar)observer.unobserve(bar);
     bar=current;if(bar)observer.observe(bar);
@@ -230,7 +234,7 @@ export function sequence(root,shared,on,still,resize){
  mutation.observe(document.body,{childList:true});
  on(document,'click',e=>{
    const a=e.target.closest('a[href^="#"]');
-   if(a&&a.hash===location.hash&&a.hash)sync();
+   if(!documentStart&&a&&a.hash===location.hash&&a.hash)sync();
    if(e.target.closest('.cookie-banner,.cookie-settings-trigger'))requestAnimationFrame(consent);
  });
  consent();sync();

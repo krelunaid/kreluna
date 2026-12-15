@@ -1,3 +1,5 @@
+import {identity} from './itinerary.js';
+import {readingStory} from './reader.js';
 import {passages,departingMark} from './passages.js';
 import {createPlayhead} from './playhead.js';
 import {artwork} from './artwork.js';
@@ -14,17 +16,6 @@ const labels={
   es:['Audio','Detener animación','Reanudar animación'],
   fr:['Son','Arrêter les animations','Reprendre les animations']
 };
-
-function identity(path) {
-  if(path.includes('/citybeam'))return 1;
-  if(path.includes('/cosmora'))return 2;
-  if(path.includes('/velvet-table'))return 3;
-  if(/\/(?:contatt|contact|kontakt)/.test(path))return 4;
-  if(/guide|ratgeber|guias|resources|risorse|ressources|recursos/.test(path))return 5;
-  if(/automat|process|prozesse|procesos/.test(path))return 6;
-  if(/\/(ai-|ia-|ki-|intelligenza-|risonix)/.test(path))return 7;
-  return 0;
-}
 
 // Shared by prerendered articles, static HTML and hydrated routes. All
 // insertions are decorative siblings, independent of forms and media viewers.
@@ -67,7 +58,7 @@ export function interior(path=location.pathname) {
     if(host.matches('#main>.hero,.article-hero,.citybeam-copy,.cosmora-intro'))host.prepend(stage);
     stage.style.setProperty('--kr-fallback','url(/prisma/mark-'+sceneId+'.webp)');
   }
-  let scene,sound,flow,paused=false,visible=false,raf=0,paint=0,last=0;
+  let reader,scene,sound,flow,paused=false,visible=false,raf=0,paint=0,last=0;
   const camera=createPlayhead(1);
   const journey=passages($('main'),sceneId,()=>sound?.sample());
   const chapters=artwork(page,false,sceneId,()=>sound?.sample());
@@ -87,12 +78,15 @@ export function interior(path=location.pathname) {
       rect=stage.getBoundingClientRect();
       // Preserve the initial identity until scrolling starts, then carry
       // the outgoing form into the first passage of the page.
-      target=clamp(scrollY/Math.max(rect.top+scrollY+rect.height*.68,1));
+      const start=reader?.start.offsetTop||0;
+      target=clamp((scrollY-start)/Math.max(rect.top+scrollY-start+rect.height*.68,1));
     }
     const bar=$('.cookie-banner:not([hidden]),.cb-cookie:not([hidden])');
     const space=bar?Math.max(innerHeight-bar.getBoundingClientRect().top+12,18):18;
     controls.style.bottom=Math.min(innerHeight*.58,space)+'px';
-    edges.draw(scrollY,!paused);
+    const opening=!!reader&&scrollY<reader.start.offsetTop-h*.6;
+    page.classList.toggle('kr-reading',opening);
+    edges.draw(scrollY,!paused&&!opening);
     if(paused)return;
     for(const node of inView){
       const box=node.getBoundingClientRect();
@@ -148,7 +142,7 @@ export function interior(path=location.pathname) {
     resize();
   }
   function setPaused(value){
-    paused=value||reduce.matches;chapters.play(!paused);journey?.play(!paused);
+    paused=value||reduce.matches;reader?.pause(paused);chapters.play(!paused);journey?.play(!paused);
     page.classList.toggle('kr-still',paused);
     pause.setAttribute('aria-label',copy[paused?2:1]);
     pause.title=copy[paused?2:1];
@@ -250,13 +244,14 @@ export function interior(path=location.pathname) {
   const consentObserver=new MutationObserver(schedule);
   consentObserver.observe(page,{childList:true});
   const banner=$('.cookie-banner');if(banner)consentObserver.observe(banner,{attributes:true,attributeFilter:['hidden']});
+  reader=readingStory($('main'),sceneId,language,()=>sound);
   setPaused(reduce.matches);update();
   return ()=>{
     stop.abort();consentObserver.disconnect();obs.disconnect();sizeWatcher.disconnect();
     cancelAnimationFrame(raf);cancelAnimationFrame(paint);clearMagnet();
-    scene?.destroy();sound?.close();edges.remove();chapters.dispose();journey?.dispose();
+    reader?.dispose();scene?.destroy();sound?.close();edges.remove();chapters.dispose();journey?.dispose();
     for(const el of [stage,controls,focus,mist,meter])el?.remove();
-    page.classList.remove('kr-inner','kr-still');delete page.dataset.kr;
+    page.classList.remove('kr-inner','kr-still','kr-reading');delete page.dataset.kr;
     items.forEach(n=>{n.classList.remove('kr-seen');n.style.removeProperty('--kr-progress')});
   };
 }
