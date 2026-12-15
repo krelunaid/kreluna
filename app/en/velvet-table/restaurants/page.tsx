@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import RestaurantWaitlist from "./restaurant-waitlist";
 
 const siteUrl = "https://www.kreluna.it";
@@ -61,7 +60,7 @@ export default function VelvetRestaurantsPage() {
     <div className="velvet-page restaurant-landing" lang="en-US">
       <a className="skip-link" href="#restaurant-main">Skip to content</a>
       <header className="velvet-page-header restaurant-header">
-        <Link className="velvet-page-brand" href="/" aria-label="Kreluna home">{/* eslint-disable-next-line @next/next/no-img-element */}<img src="/kreluna-logo-64.webp" width="46" height="46" alt="" /><span>KRELUNA</span></Link>
+        <a className="velvet-page-brand" href="/" aria-label="Kreluna home">{/* eslint-disable-next-line @next/next/no-img-element */}<img src="/kreluna-logo-64.webp" width="46" height="46" alt="" /><span>KRELUNA</span></a>
         <nav className="velvet-section-nav" aria-label="Restaurant page navigation"><a href="#model">How it works</a><a href="#principles">Clear terms</a><a href="#faq">FAQ</a></nav>
         <a className="button button-small velvet-page-button" href="#restaurant-early-access">Join early access</a>
       </header>
@@ -99,7 +98,7 @@ export default function VelvetRestaurantsPage() {
 
         <section className="founding-offer section-shell" aria-labelledby="founding-offer-title">
           <div className="founding-offer-mark"><span>100</span><small>FOUNDING<br />RESTAURANTS</small></div>
-          <div className="founding-offer-copy"><div className="restaurant-status"><span /> Introductory restaurant program</div><h2 id="founding-offer-title">Keep the full $15 for your first 12 months.</h2><p>The first 100 eligible New York restaurants that complete onboarding, accept the pilot terms and are activated receive the full $15 table-selection fee for each completed paid selection during their first 12 months. Kreluna’s platform fee is $0 during this period and Kreluna absorbs standard payment-processing costs.</p><div className="founding-offer-split"><span><small>Months 1–12</small><strong>$15 restaurant · $0 Kreluna</strong></span><span><small>Proposed after month 12</small><strong>$12 restaurant · $3 Kreluna</strong></span></div><p className="founding-offer-note">Submitting the interest form does not reserve a place. Founding status starts only after eligibility verification, onboarding and written acceptance. Refunds, reversals, taxes, non-completed reservations and exceptional processing costs are governed by the final pilot agreement.</p><Link href="/en/velvet-table/restaurants/founding-100">Read the Founding 100 program summary →</Link></div>
+          <div className="founding-offer-copy"><div className="restaurant-status"><span /> Introductory restaurant program</div><h2 id="founding-offer-title">Keep the full $15 for your first 12 months.</h2><p>The first 100 eligible New York restaurants that complete onboarding, accept the pilot terms and are activated receive the full $15 table-selection fee for each completed paid selection during their first 12 months. Kreluna’s platform fee is $0 during this period and Kreluna absorbs standard payment-processing costs.</p><div className="founding-offer-split"><span><small>Months 1–12</small><strong>$15 restaurant · $0 Kreluna</strong></span><span><small>Proposed after month 12</small><strong>$12 restaurant · $3 Kreluna</strong></span></div><p className="founding-offer-note">Submitting the interest form does not reserve a place. Founding status starts only after eligibility verification, onboarding and written acceptance. Refunds, reversals, taxes, non-completed reservations and exceptional processing costs are governed by the final pilot agreement.</p><a href="/en/velvet-table/restaurants/founding-100">Read the Founding 100 program summary →</a></div>
         </section>
 
         <section className="restaurant-process section-shell">
@@ -119,9 +118,9 @@ export default function VelvetRestaurantsPage() {
 
         <section className="velvet-faq section-shell" id="faq"><div className="velvet-section-heading"><div className="eyebrow velvet-text"><i /> Frequently asked questions</div><h2>The model, without premature promises.</h2></div><div className="velvet-faq-list">{faqs.map(([question, answer]) => <article key={question}><h3>{question}</h3><p>{answer}</p></article>)}</div></section>
 
-        <section className="velvet-closing restaurant-closing"><div><div className="restaurant-status"><span /> Coming soon · Velvet Table</div><h2>A better table choice starts with a clearer restaurant model.</h2><p>Explore the customer concept or join restaurant early access.</p></div><div className="restaurant-closing-actions"><a className="button velvet-page-button" href="#restaurant-early-access">Join early access</a><Link className="button button-secondary" href="/en/velvet-table">View the customer concept</Link></div></section>
+        <section className="velvet-closing restaurant-closing"><div><div className="restaurant-status"><span /> Coming soon · Velvet Table</div><h2>A better table choice starts with a clearer restaurant model.</h2><p>Explore the customer concept or join restaurant early access.</p></div><div className="restaurant-closing-actions"><a className="button velvet-page-button" href="#restaurant-early-access">Join early access</a><a className="button button-secondary" href="/en/velvet-table">View the customer concept</a></div></section>
       </main>
-      <footer className="velvet-page-footer section-shell"><Link href="/">Kreluna</Link><span>Velvet Table · restaurant concept in development</span><a href="/en/privacy.html">Privacy</a></footer>
+      <footer className="velvet-page-footer section-shell"><a href="/">Kreluna</a><span>Velvet Table · restaurant concept in development</span><a href="/en/privacy.html">Privacy</a></footer>
       <script id="velvet-restaurants-structured-data" type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />
     </div>
   );

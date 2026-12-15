@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import Intro, {Wordmark} from "./prisma/intro";
 import UpcomingProjects from "./upcoming-projects";
 import CityBeamHome from "./citybeam/citybeam-home";
 import { products } from "./marketplace-data";
@@ -9,7 +9,7 @@ const visibleProducts = products.filter((product) =>
   ["velvet-table", "citybeam"].includes(product.slug),
 );
 
-const assetBasePath = process.env.NEXT_PUBLIC_ARUBA_BASE_PATH ?? "";
+
 const homeSiteUrl = "https://www.kreluna.it";
 const homeStructuredData = {
   "@context": "https://schema.org",
@@ -59,230 +59,11 @@ const principles = [
   ["03", "Crescita naturale", "Un nuovo progetto si aggiunge all'ecosistema senza dover ripensare ogni volta l'intero sito."],
 ];
 
-function ArrowIcon() {
-  return <span aria-hidden="true">↗</span>;
-}
-
-function MockupBar({ domain }: { domain: string }) {
-  return (
-    <div className="mockup-bar">
-      <i /><i /><i />
-      <span>{domain}</span>
-    </div>
-  );
-}
-
-function MockupScreen({ variant }: { variant: string }) {
-  if (variant === "ai") {
-    return (
-      <div className="mockup-body mockup-ai">
-        <div className="bubble"><span className="mline" /><span className="mline" /></div>
-        <div className="bubble user"><span className="mline" /></div>
-        <div className="bubble"><span className="mline" /><span className="typing"><i /><i /><i /></span></div>
-      </div>
-    );
-  }
-  if (variant === "office") {
-    return (
-      <div className="mockup-body mockup-office">
-        <div className="mrow"><span className="mdot filled" /><span className="mline" style={{ width: "72%" }} /></div>
-        <div className="mrow"><span className="mdot" /><span className="mline soft" style={{ width: "58%" }} /></div>
-        <div className="mrow"><span className="mdot filled" /><span className="mline" style={{ width: "80%" }} /></div>
-        <div className="mrow"><span className="mdot" /><span className="mline soft" style={{ width: "45%" }} /></div>
-      </div>
-    );
-  }
-  if (variant === "helix") {
-    return (
-      <div className="mockup-body mockup-helix">
-        <div className="code">
-          <span className="mline" style={{ "--w": "40%" } as React.CSSProperties} />
-          <span className="mline" style={{ "--w": "72%" } as React.CSSProperties} />
-          <span className="mline" style={{ "--w": "55%" } as React.CSSProperties} />
-          <span className="mline" style={{ "--w": "65%" } as React.CSSProperties} />
-        </div>
-        <div className="preview"><div className="p-bar" /><div className="p-body"><span className="mline" /><span className="mline" style={{ width: "70%" }} /></div></div>
-      </div>
-    );
-  }
-  if (variant === "risonix") {
-    return (
-      <div className="mockup-body mockup-risonix" role="img" aria-label="Risonix, riconoscimento musicale">
-        <div className="risonix-wave"><i /><i /><i /><i /><i /><i /><i /><i /><i /></div>
-        <div className="risonix-match"><strong>98</strong><span>% MATCH</span><small>CANZONE TROVATA</small></div>
-      </div>
-    );
-  }
-  if (variant === "citybeam") {
-    return (
-      <div className="mockup-body mockup-citybeam" role="img" aria-label="CityBeam, anteprima concettuale di maxi-schermi urbani">
-        <span className="mchip">PRE-LANCIO</span>
-      </div>
-    );
-  }
-  if (variant === "projects") {
-    return (
-      <div className="mockup-body mockup-projects" role="img" aria-label="Progetti pubblici Kreluna">
-        <div><span>CityBeam</span><i>PRE-LANCIO</i></div>
-        <div><span>Velvet Table</span><i>CONCEPT</i></div>
-      </div>
-    );
-  }
-  return (
-    <div className="mockup-body mockup-velvet" role="img" aria-label="Velvet Table, foto originale del progetto">
-      <span className="mchip">Concept in sviluppo</span>
-    </div>
-  );
-}
-
-function HeroDevices() {
-  return (
-    <div className="hero-devices">
-      <div className="mockup-window hd-back">
-        <MockupBar domain="kreluna.it/citybeam" />
-        <MockupScreen variant="citybeam" />
-      </div>
-      <div className="mockup-window hd-mid">
-        <MockupBar domain="kreluna.it/velvet-table" />
-        <MockupScreen variant="velvet" />
-      </div>
-      <a className="mockup-window hd-front hero-cosmora" href="/cosmora" aria-label="Scopri Cosmora: cosplay e community, in sviluppo">
-        <MockupBar domain="kreluna.it/cosmora" />
-        <div className="mockup-body mockup-cosmora"><img src="/cosmora-hero-mobile.jpg" width="640" height="360" alt="" decoding="async" /><span><strong>Cosmora</strong><small>Cosplay e community · In sviluppo</small></span></div>
-      </a>
-    </div>
-  );
-}
-
-function Logo() {
-  return (
-    <a className="brand" href="#top" aria-label="Kreluna, torna all'inizio">
-      <svg className="brand-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-        <rect width="24" height="24" rx="6" fill="#c4f455" />
-        <g fill="none" stroke="#121212" strokeWidth="2.2" strokeLinecap="round">
-          <path d="M12 6v12M17.196 9 6.804 15m0-6 10.392 6" />
-        </g>
-      </svg>
-      <span>KRELUNA</span>
-    </a>
-  );
-}
-
 export default function Home() {
-  const [menuOpen, setMenuOpen] = useState(false);
-  const menuButtonRef = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => entries.forEach((entry) => entry.isIntersecting && entry.target.classList.add("visible")),
-      { threshold: 0.12 },
-    );
-    document.querySelectorAll(".reveal").forEach((node) => observer.observe(node));
-    return () => {
-      observer.disconnect();
-    };
-  }, []);
-
-  useEffect(() => {
-    if (!menuOpen) return;
-    const previousOverflow = document.body.style.overflow;
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
-      setMenuOpen(false);
-      window.requestAnimationFrame(() => menuButtonRef.current?.focus());
-    };
-    document.body.style.overflow = "hidden";
-    document.addEventListener("keydown", closeOnEscape);
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      document.removeEventListener("keydown", closeOnEscape);
-    };
-  }, [menuOpen]);
-
   return (
-    <div
-      id="top"
-      style={{ "--sphere-image": `url('${assetBasePath}/kreluna-sphere.jpg')` } as React.CSSProperties}
-    >
+    <div id="top" className="prisma">
       <script id="kreluna-structured-data" type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(homeStructuredData) }} />
-      <a className="skip-link" href="#main-content">Vai al contenuto</a>
-      <header className="site-header">
-        <Logo />
-        <nav className="desktop-nav" aria-label="Navigazione principale">
-          <a href="#come-lavoriamo">Cosa facciamo</a>
-          <a className="nav-software" href="https://software.kreluna.it/">Siti, app e software</a>
-          <a href="/progetti">Progetti</a>
-          <a href="/citybeam">CityBeam</a>
-          <a className="nav-cosmora" href="/cosmora">Cosmora</a>
-          <a href="https://www.kreluna.it/azienda">Azienda</a>
-        </nav>
-        <div className="nav-actions">
-          <a className="contact-link" href="https://www.kreluna.it/contatti">Contatti</a>
-          <a className="button button-small button-primary" href="https://www.kreluna.it/contatti">Parliamone</a>
-          <button
-            ref={menuButtonRef}
-            className="menu-button"
-            onClick={() => setMenuOpen(true)}
-            aria-label="Apri il menu"
-            aria-controls="mobile-navigation"
-            aria-expanded={menuOpen}
-          >
-            ☰
-          </button>
-        </div>
-      </header>
-
-      {menuOpen && (
-        <div id="mobile-navigation" className="mobile-menu open" role="dialog" aria-modal="true" aria-label="Navigazione mobile">
-          <button
-            onClick={() => {
-              setMenuOpen(false);
-              window.requestAnimationFrame(() => menuButtonRef.current?.focus());
-            }}
-            aria-label="Chiudi il menu"
-          >×</button>
-          <a href="#come-lavoriamo" onClick={() => setMenuOpen(false)}>Cosa facciamo</a>
-          <a className="nav-software" href="https://software.kreluna.it/">Siti, app e software</a>
-          <a href="/progetti" onClick={() => setMenuOpen(false)}>Progetti</a>
-          <a href="/citybeam" onClick={() => setMenuOpen(false)}>CityBeam</a>
-          <a className="nav-cosmora" href="/cosmora" onClick={() => setMenuOpen(false)}>Cosmora</a>
-          <a href="https://www.kreluna.it/azienda">Azienda</a>
-          <a href="https://www.kreluna.it/contatti">Contatti</a>
-        </div>
-      )}
-
-      <main id="main-content">
-
-      <section className="hero section-shell">
-        <div className="ambient ambient-one" />
-        <div className="ambient ambient-two" />
-        <div className="cosmic-grid" />
-        <div className="spark spark-one" aria-hidden="true">✦</div>
-        <div className="spark spark-two" aria-hidden="true">✦</div>
-        <div className="hero-copy reveal visible">
-          <div className="eyebrow"><i /> Kreluna · software, automazione e AI</div>
-          <h1>Tecnologia utile.<br />{" "}<em>Progetti che prendono forma.</em></h1>
-          <p>
-            Aiutiamo imprese e professionisti a trasformare processi e idee in strumenti
-            digitali concreti. In parallelo sviluppiamo prodotti originali, come CityBeam.
-          </p>
-          <div className="hero-actions">
-            <a className="button button-primary" href="/citybeam">Scopri CityBeam <ArrowIcon /></a>
-            <a className="button button-secondary" href="#come-lavoriamo">Cosa facciamo</a>
-          </div>
-          <div className="hero-capabilities">
-            <span>Siti</span>
-            <span>App</span>
-            <span>Software</span>
-            <span>Intelligenza artificiale</span>
-          </div>
-        </div>
-
-        <HeroDevices />
-
-        <a className="scroll-cue" href="#products">Il progetto del momento <span>↓</span></a>
-      </section>
-
+      <Intro>
       <CityBeamHome />
 
       <section className="statement section-shell" id="vision">
@@ -309,12 +90,12 @@ export default function Home() {
             <strong>Una prova concreta:</strong> il sito che stai visitando è un progetto interno
             reale, progettato e sviluppato da Kreluna Software.{' '}
             <a href="https://software.kreluna.it/montecatini-terme/siti-web/">
-              Scopri come realizziamo siti web a Montecatini Terme →
+              Scopri come realizziamo siti web a Montecatini Terme
             </a>
           </p>
           <div className="software-bridge-actions">
-            <a className="button button-primary" href="https://software.kreluna.it/">Scopri Kreluna Software <ArrowIcon /></a>
-            <a className="button button-secondary" href="https://software.kreluna.it/check-sito/">Controlla gratis il tuo sito <ArrowIcon /></a>
+            <a className="button button-primary" href="https://software.kreluna.it/">Scopri Kreluna Software</a>
+            <a className="button button-secondary" href="https://software.kreluna.it/check-sito/">Controlla gratis il tuo sito</a>
           </div>
         </div>
         <div className="software-bridge-services" aria-label="Servizi Kreluna Software">
@@ -347,7 +128,7 @@ export default function Home() {
               e supporto alle richieste interne. Fonti, permessi ed escalation devono essere
               definiti prima di collegare CRM, ERP, posta o archivi.
             </p>
-            <a href="https://www.kreluna.it/intelligenza-artificiale-aziende">AI per aziende <ArrowIcon /></a>
+            <a href="/intelligenza-artificiale-aziende">AI per aziende</a>
           </article>
           <article className="editorial-home-card reveal">
             <span>AI · Professionisti</span>
@@ -357,7 +138,7 @@ export default function Home() {
               Pareri, atti, comunicazioni e decisioni restano al professionista, con separazione
               tra clienti e fonti verificabili.
             </p>
-            <a href="https://www.kreluna.it/ai-studi-professionali">AI per studi professionali <ArrowIcon /></a>
+            <a href="/ai-studi-professionali">AI per studi professionali</a>
           </article>
           <article className="editorial-home-card reveal">
             <span>Workflow</span>
@@ -367,7 +148,7 @@ export default function Home() {
               standard. Prima del pilota vengono definiti baseline, arresto sicuro, approvazioni
               e costo di gestione, non soltanto il tempo che si spera di risparmiare.
             </p>
-            <a href="https://www.kreluna.it/automazione-processi-aziendali">Automazione dei processi <ArrowIcon /></a>
+            <a href="/automazione-processi-aziendali">Automazione dei processi</a>
           </article>
         </div>
       </section>
@@ -432,7 +213,7 @@ export default function Home() {
             degli strumenti digitali: contenuti pratici con fonti istituzionali.
           </p>
         </div>
-        <a className="button button-secondary" href="https://www.kreluna.it/risorse">Esplora le guide <ArrowIcon /></a>
+        <a className="button button-secondary" href="/risorse">Esplora le guide</a>
       </section>
 
       <section className="principles section-shell">
@@ -454,19 +235,19 @@ export default function Home() {
       </section>
 
       <section className="closing section-shell reveal">
-        <div className="closing-orb" aria-hidden="true" />
+        <div className="pr-finale" aria-hidden="true" />
         <div className="eyebrow"><i /> Kreluna</div>
         <h2>Questo è solo<br />{" "}<em>l’inizio.</em></h2>
         <p>Scopri ciò che stiamo costruendo e segui l’evoluzione dell’ecosistema.</p>
-        <a className="button button-primary" href="https://www.kreluna.it/contatti">Parliamone <ArrowIcon /></a>
+        <a className="button button-primary" href="/contatti">Parliamone</a>
       </section>
-      </main>
+      </Intro>
 
       <footer>
         <div className="footer-main">
           <div className="footer-brand">
-            <Logo />
-            <p>Software, automazione e progetti digitali costruiti con chiarezza.</p>
+            <Wordmark/>
+            <p>Tecnologia utile. Progetti che prendono forma.</p>
           </div>
           <div className="footer-column">
             <p className="footer-heading">Progetti</p>
@@ -476,9 +257,9 @@ export default function Home() {
           <div className="footer-column">
             <p className="footer-heading">Kreluna</p>
             <a href="https://software.kreluna.it/">Kreluna Software · siti, app e software su misura</a>
-            <a href="https://www.kreluna.it/azienda">Azienda</a>
-            <a href="https://www.kreluna.it/risorse">Risorse</a>
-            <a href="https://www.kreluna.it/contatti">Contatti</a>
+            <a href="/azienda">Azienda</a>
+            <a href="/risorse">Risorse</a>
+            <a href="/contatti">Contatti</a>
             <a href="/en" hrefLang="en" lang="en">English</a>
             <a href="/fr" hrefLang="fr" lang="fr">Français</a>
             <a href="/es" hrefLang="es" lang="es">Español</a>
@@ -486,9 +267,9 @@ export default function Home() {
           </div>
           <div className="footer-column">
             <p className="footer-heading">Legale</p>
-            <a href="https://www.kreluna.it/privacy">Privacy</a>
-            <a href="https://www.kreluna.it/termini">Termini</a>
-            <a href="https://www.kreluna.it/cookie">Cookie</a>
+            <a href="/privacy">Privacy</a>
+            <a href="/termini">Termini</a>
+            <a href="/cookie">Cookie</a>
           </div>
         </div>
         <div className="footer-bottom">
