@@ -1,6 +1,6 @@
 "use client";
 import {useEffect, useRef, useState} from "react";
-import {captions,route} from "./story-copy";
+import {captions,route,catalogue} from "./story-copy";
 import {makeSound} from "./sound";
 import type {ProjectLocale} from "../upcoming-projects";
 
@@ -56,23 +56,27 @@ const slugs=['','/citybeam','/cosmora','/velvet-table'];
 const languages={it:'Italiano',en:'English',fr:'Français',de:'Deutsch',es:'Español'};
 const shapes=['M10 1h4v8l7-4 2 3.5-7 4 7 4-2 3.5-7-4v8h-4v-8l-7 4-2-3.5 7-4-7-4L3 5l7 4Z','M2 9l5-2v15H2zm7-5 5-2v20H9zm7 3 5-2v17h-5Z','M12 0C14.3 8.3 15.7 9.7 24 12c-8.3 2.3-9.7 3.7-12 12C9.7 15.7 8.3 14.3 0 12 8.3 9.7 9.7 8.3 12 0Z','M1 3h6.5L12 14 16.5 3H23l-9 19h-4Z'];
 const mark=(i:number)=><svg viewBox="0 0 24 25" width="18" height="18" fill="currentColor" aria-hidden="true"><path d={shapes[i]}/></svg>;
-export function Wordmark(){
-  return <a className="pr-brand" href="#top" aria-label="Kreluna">{mark(0)}<span>KRELUNA</span></a>
+export function Wordmark({href="#top"}:{href?:string}={}){
+  return <a className="pr-brand" href={href} aria-label="Kreluna">{mark(0)}<span>KRELUNA</span></a>
 }
 
 type Shared={sound:ReturnType<typeof makeSound>|null,index:number,show?:(i:number)=>void,engine:{jump:(i:number)=>void,stepBy:(dir:number)=>void,pause:(value:boolean)=>void}|null};
 
-export default function Intro({locale='it',children}:{locale?:ProjectLocale,children:React.ReactNode}){
+type Collection={items:{name:string,status:string,category:string,tagline:string,href:string}[],discover:string};
+export default function Intro({locale='it',children,collection}:{locale?:ProjectLocale,children:React.ReactNode,collection?:Collection}){
   const t=words[locale], prefix=locale==='it'?'':'/'+locale, projects=prefix?prefix+'/projects':'/progetti';
   const self=useRef<HTMLElement>(null),modal=useRef<HTMLDialogElement>(null);
   const state=useRef<Shared>({sound:null,index:0,engine:null});
   const [index,choose]=useState(0),[paused,pause]=useState(false),[audio,setAudio]=useState(false);
   const [unsupported,setUnsupported]=useState(false);
   const [unavailable,setUnavailable]=useState(false);
-  const services=prefix?'#services':'#come-lavoriamo';
+  const home=prefix||'/';
+  const services=(collection?home:'')+(prefix?'#services':'#come-lavoriamo');
+  const project=collection?.items[index];
+  const shape=collection?catalogue.marks[index]:route[index];
   const item=index-1;
   const story=captions[locale],extra=story.extra[index-4];
-  const scenes=[...names,...story.extra.map(v=>v[0])];
+  const scenes=collection?.items.map(p=>p.name)??[...names,...story.extra.map(v=>v[0])];
   const title=extra?extra.slice(1,3):index?t.titles[item]:t.lines;
   const lead=extra?extra[3]:index?t.text[item]:t.lead;
   const label=extra?extra[0]:index?t.tags[item]:t.label;
@@ -145,16 +149,17 @@ export default function Intro({locale='it',children}:{locale?:ProjectLocale,chil
   };
   const links=names.slice(1).map((s,i)=><a className={i===1?"nav-cosmora":undefined} key={s} href={prefix+slugs[i+1]}>{s}</a>);
   const software=<a href="https://software.kreluna.it/">Kreluna Software</a>;
-  const langs=<nav className="pr-langs" aria-label={t.lang}>{Object.entries(languages).map(([lang,label])=><a href={lang==='it'?'/':'/'+lang} key={lang} lang={lang} hrefLang={lang} aria-label={label} aria-current={lang===locale?'page':undefined}>{lang.toUpperCase()}</a>)}</nav>;
+  const languagePath=(lang:string)=>collection?(lang==='it'?'/progetti':'/'+lang+'/projects'):(lang==='it'?'/':'/'+lang);
+  const langs=<nav className="pr-langs" aria-label={t.lang}>{Object.entries(languages).map(([lang,label])=><a href={languagePath(lang)} key={lang} lang={lang} hrefLang={lang} aria-label={label} aria-current={lang===locale?'page':undefined}>{lang.toUpperCase()}</a>)}</nav>;
   return <>
     <a className="skip-link" href="#main-content">{t.skip}</a>
     <header className="pr-header" ref={self}>
-      <Wordmark/>
+      <Wordmark href={collection?home:undefined}/>
       <nav className="desktop-nav" aria-label={t.menu}>
         <a href={services}>{t.services}</a>
         <details>
           <summary>{t.projects}<svg width="12" height="8" viewBox="0 0 12 8" aria-hidden="true"><path d="m1 1 5 5 5-5" fill="none" stroke="currentColor" strokeWidth="1.5"/></svg></summary>
-          <div><a href={projects}>{t.all}</a>{links}</div>
+          <div><a href={collection?'#elenco':projects}>{t.all}</a>{links}</div>
         </details>
         {software}<a href={t.companyUrl}>{t.company}</a>
       <details className="pr-language"><summary aria-label={t.lang}>{locale.toUpperCase()}<svg width="12" height="8" viewBox="0 0 12 8" aria-hidden="true"><path d="m1 1 5 5 5-5" fill="none" stroke="currentColor" strokeWidth="1.5"/></svg></summary><div>{langs}</div></details>
@@ -172,21 +177,30 @@ export default function Intro({locale='it',children}:{locale?:ProjectLocale,chil
       </div>
     </header>
     <dialog className="pr-dialog" ref={modal} aria-label={t.menu}>
-      <div><Wordmark/><button aria-label={t.close}>×</button></div>
-      <nav aria-label={t.menu}><a href={services}>{t.services}</a><a href={projects}>{t.all}</a>{links}{software}<a href={t.companyUrl}>{t.company}</a><a href={t.contact}>{t.talk}</a></nav>
+      <div><Wordmark href={collection?home:undefined}/><button aria-label={t.close}>×</button></div>
+      <nav aria-label={t.menu}><a href={services}>{t.services}</a><a href={collection?'#elenco':projects}>{t.all}</a>{links}{software}<a href={t.companyUrl}>{t.company}</a><a href={t.contact}>{t.talk}</a></nav>
       {langs}
     </dialog>
     <canvas className="pr-mist" aria-hidden="true"/><div className="pr-cursor" aria-hidden="true"><i/></div>
     <main id="main-content" tabIndex={-1}>
     <div className="pr-sequence">
-    <section className="pr-stage" data-scene={index} data-language={locale} aria-label="Kreluna">
+    <section className="pr-stage" data-scene={collection?shape:index} data-language={locale} aria-label="Kreluna">
       <div className="pr-backdrop" aria-hidden="true">
-        {[1,2,3].map(i=><div key={i} className={'pr-frame frame-'+i}/>)}
+        {(collection?catalogue.marks:[1,2,3]).map((i,k)=><div key={i} className={'pr-frame frame-'+i} data-stop={collection?k:k+1} data-loaded={collection&&k===0?'':undefined}/>)}
         <div className="pr-lines"/>
       </div>
       <div className="pr-content">
         <div className="pr-copy" aria-live="polite" aria-atomic="true">
           <div className="pr-copy-in">
+            {project&&collection?<>
+              <div className="pr-label">{t.projects} · {project.category}</div>
+              <h1><span className="pr-context">{t.projects} · </span>{project.name}<span aria-hidden="true">.</span></h1>
+              <p>{project.tagline}</p>
+              <div className="pr-actions">
+                <a className="pr-main pr-magnet" href={project.href}>{collection.discover} <span aria-hidden="true">↗</span></a>
+                <span className="pr-status">{project.status}</span>
+              </div>
+            </>:<>
             <div className="pr-label">{label}</div>
             <h1>{title.map((line,i,lines)=>i===lines.length-1?<em key={line}>{line}</em>:<span key={line}>{line}{' '}</span>)}</h1>
             <p>{lead}</p>
@@ -194,11 +208,12 @@ export default function Intro({locale='it',children}:{locale?:ProjectLocale,chil
               <a className="pr-main pr-magnet" href={href} onClick={e=>{if(index===0&&state.current.engine&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey){e.preventDefault();step(1)}}}>{cta}</a>
               <a className="pr-more" href={extra?services:index?projects:services}>{extra?t.services:index?t.all:t.services}</a>
             </div>
+            </>}
           </div>
         </div>
         <div className="pr-visual">
           <div className="pr-aura"/>
-          <div className="pr-poster" aria-hidden="true" style={{backgroundImage:'url(/prisma/mark-'+route[index]+'.webp)'}}/>
+          <div className="pr-poster" aria-hidden="true" style={{backgroundImage:'url(/prisma/mark-'+shape+'.webp)'}}/>
           <div className="pr-loading" aria-hidden="true">{mark(0)}KRELUNA</div>
           <button className="pr-object" aria-label={t.rotate} disabled={paused||unsupported} aria-keyshortcuts="ArrowLeft ArrowRight Home"/>
           <span className="pr-gesture" aria-hidden="true"><svg width="22" height="18" viewBox="0 0 22 18" fill="none" stroke="currentColor"><path d="M7 5C-3 6 0 13 10 13c12 0 15-7 5-8M8 10l3 3-3 3"/></svg>{t.spin}</span>
@@ -209,11 +224,14 @@ export default function Intro({locale='it',children}:{locale?:ProjectLocale,chil
         <div className="pr-scenes" role="group" aria-label={t.projects}>
           {scenes.map((name,i)=><button type="button" key={name} onClick={()=>step(i)} aria-label={name} title={name} aria-pressed={index===i} data-past={i<index}/>)}
         </div>
-        <span className="pr-count"><b>{String(index+1).padStart(2,'0')}</b> / 08</span>
-        <a href="#in-primo-piano" className="pr-overview">
+        <span className="pr-count"><b>{String(index+1).padStart(2,'0')}</b> / {String(scenes.length).padStart(2,'0')}</span>
+        <a href={collection?'#elenco':'#in-primo-piano'} className="pr-overview">
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true"><path d="M1 3h14M1 8h14M1 13h14"/></svg>
-          {story.view}
+          {collection?t.all:story.view}
         </a>
+        {collection&&<nav className="pr-project-tabs" aria-label={t.projects}>{scenes.map((name,i)=>
+          <button key={name} onClick={()=>step(i)} aria-pressed={i===index}>{mark(catalogue.marks[i])}{name}</button>
+        )}</nav>}
         <button className="pr-scroll" onClick={()=>advance(1)}><i/>{story.scroll}</button>
         <button className="pr-arrow pr-up" aria-label={story.prev} onClick={()=>advance(-1)}>
           <svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M10 17V3m-6 6 6-6 6 6"/></svg>

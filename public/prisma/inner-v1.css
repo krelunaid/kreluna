@@ -38,7 +38,7 @@ body.kr-inner .cookie-banner a{color:var(--kr-color)}
 .kr-emblem::before{inset:-22%;background:radial-gradient(ellipse closest-side,rgb(var(--kr-edge)/.16),transparent)}
 .kr-emblem:not(.kr-on)::after{background:var(--kr-fallback) center/contain no-repeat}
 .kr-model{display:block;width:100%;height:100%;position:absolute;inset:0;opacity:0;transition:opacity .4s}
-.kr-on .kr-model{opacity:1;pointer-events:auto;cursor:grab;clip-path:ellipse(40% 49%)}
+.kr-on .kr-model{opacity:1;pointer-events:auto;cursor:grab;clip-path:none}
 .kr-on .kr-model:active{cursor:grabbing}
 .kr-inner :is(.kr-seen:not(:has(form)),.kr-emblem){animation:kr-arrive .64s cubic-bezier(.16,.88,.24,1) both}
 .kr-inner :is(.kr-seen .kr-seen,.kr-seen.kr-emblem){animation:none}
@@ -241,4 +241,37 @@ body:has(#main>.languages) header nav a:hover{color:var(--kr-color)}
  .kr-inner .cbb-heading .kr-emblem{width:min(100%,290px)}
  .kr-inner .founding-terms-main .kr-emblem{position:relative;width:min(100%,350px);top:auto}
  .kr-inner .founding-terms-main :is(h1,.founding-terms-lead){max-width:none}
+}
+
+/* Interludes use the same camera and material library as the stories.
+   The 3D surface stays within its own area, never over reading or inputs. */
+.kr-inner main .kr-passage{
+ --panel-h:clamp(280px,55svh,610px);
+ position:relative;display:block;isolation:isolate;width:100%;max-width:none;
+ height:calc(var(--panel-h) + 13svh);margin:clamp(18px,4svh,54px) auto;
+ clear:both;pointer-events:none;grid-column:1/-1
+}
+.kr-inner .kr-passage .kr-portal{
+ position:sticky;top:calc((100svh - var(--panel-h))*.5);margin:0 auto;
+ max-width:1920px;width:100%;height:var(--panel-h);isolation:isolate;
+ background:radial-gradient(ellipse at 50% 50%,rgb(var(--kr-edge)/.12),transparent 66%);
+ overflow:hidden;contain:strict
+}
+.kr-portal canvas,.kr-portal:before,.kr-portal:after{position:absolute;display:block;inset:0;width:100%;height:100%;max-width:none;pointer-events:none}
+.kr-portal:not(.kr-playing):before{content:'';background:var(--arrival) center/contain no-repeat}
+.kr-portal:after{content:'';background:linear-gradient(to bottom,#090b0a,transparent 11% 89%,#090b0a);opacity:.86}
+.kr-inner main .kr-passage.kr-compact{--panel-h:clamp(178px,29svh,320px);height:var(--panel-h);margin:22px auto}
+.kr-inner main .kr-compact .kr-portal{position:relative;top:0}
+.kr-inner .rx-account-page .kr-portal:after,.kr-inner .rx-page .kr-portal:after,
+.kr-inner .cosmora-guide .kr-portal:after,.kr-inner #velvet-main .kr-portal:after{background:none}
+.kr-inner .kr-passage.kr-compact .kr-portal,.kr-inner .article .kr-portal,.kr-inner .cosmora-guide .kr-portal{border-radius:8px}
+.kr-inner.kr-still main .kr-portal{position:relative;top:calc((100% - var(--panel-h))*.5)}
+@media(prefers-reduced-motion:reduce){
+ .kr-inner.kr-still main .kr-passage{height:min(33svh,310px);--panel-h:min(33svh,310px)}
+}
+@media(max-width:760px),(max-aspect-ratio:4/5){
+ .kr-inner main .kr-passage{--panel-h:clamp(245px,54svh,490px);height:calc(var(--panel-h) + 7svh)}
+ .kr-inner #main>.hero>.kr-emblem,.kr-inner #main .article-hero>.kr-emblem,.kr-inner .citybeam-copy>.kr-emblem,.kr-inner .cosmora-intro>.kr-emblem{
+   width:100%;height:clamp(150px,30svh,325px);margin:0 auto 18px;aspect-ratio:auto
+ }
 }

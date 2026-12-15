@@ -64,11 +64,14 @@ export function createScene(canvas,sequence=false,samples=128) {
   }
   const field=geometry(orbit,orbitData(),[['seed',4]],4);
   const prepare=(i)=>meshes[i]??=geometry(surface,makeMesh(i,sequence,samples),[['pos',3],['normal',3],['material',1]],7);
-  prepare(0);
-  const flight=sequence?journey(gl,program,geometry,palette):null;
+  const flight=sequence===true?journey(gl,program,geometry,palette):null;
+  let warmup=null,drawn=false;
   return {
     prepare,
-    preload:(step,index)=>{flight?.prepare(step);prepare(index)},
+    preload(step,index){
+      flight?.prepare(step);prepare(index);
+      if(flight&&!drawn&&step>=0)warmup=step;
+    },
     render({id=0,t=0,index=0,next=index,morph=0,x=0,y=0,size=270,dpr=1,time=0,amp=0,opening=0,turn=[.31,.55,-.22],scroll=0,pointer=[0,0,0],burst=0,quality=1}={}){
       const {width:w,height:h}=canvas;
       const model=prepare(index),target=morph===0?model:prepare(next);
@@ -96,6 +99,15 @@ export function createScene(canvas,sequence=false,samples=128) {
         for(const [key,value] of Object.entries({time,amp,opening,scroll})) if(u[key]) gl.uniform1f(u[key],value);
       }
       gl.viewport(0,0,w,h);
+      // WebKit can defer compilation of a draw pipeline until its first
+      // use. Prime it in a single pixel before clearing a resting frame.
+      if(flight&&!drawn&&warmup!==null&&t===0){
+        gl.enable(gl.SCISSOR_TEST);gl.scissor(0,0,1,1);
+        flight.draw({id:warmup,t:.4,x,y,dpr,index,next});
+        gl.disable(gl.SCISSOR_TEST);
+        drawn=true;
+      }
+      if(t>.09&&t<.76)drawn=true;
       gl.clearColor(0,0,0,0);
       gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
       gl.enable(gl.DEPTH_TEST);

@@ -23,7 +23,10 @@ export function artwork(root,home,id,sample){
   if(before)parent.prepend(el);else parent.append(el);
   entries.push({el,index,line:isLine?linework(el,index):null,color:colors[color],progress:.5,px:0,py:0});
  }
- if(home){
+ if(home&&$('.pr-catalogue .projects-page-grid')){
+  all('.projects-page-card').forEach((s,i)=>add(s,'silk','glint',['rose','ice','honey'][i%3]));
+  add($('footer'),'silk','foot');
+ }else if(home){
   add($('.citybeam-home'),'sky','manhattan','ice');
   add($('.statement'),0,'vision');
   add($('.software-bridge-services'),2,'stack','lime',true);
@@ -45,6 +48,7 @@ export function artwork(root,home,id,sample){
   const art=i=>order[(i+id)%order.length];
   const sections=all('#main>.section');
   sections.forEach((section,i)=>{
+    if(section.previousElementSibling?.classList.contains('kr-passage'))return;
     const cards=[...section.querySelectorAll(':scope>.grid>.card,:scope>.resource-grid>.resource-card')];
     const split=section.querySelector(':scope>.split>div:first-child');
     if(i===0&&cards.length){
@@ -62,6 +66,7 @@ export function artwork(root,home,id,sample){
   });
   const prose=all('#main .article-section,.cosmora-guide>article>section,#main>.languages~section:not(.hero,.section),.founding-terms-main>section');
   prose.forEach((s,i)=>{
+    if(s.previousElementSibling?.classList.contains('kr-passage'))return;
     if(i%3===0)add(s,art(i+1),'aside',tone,true);
     else if(i%3===1)add(s,'silk','divider');
   });
@@ -78,10 +83,10 @@ export function artwork(root,home,id,sample){
   });
   add($('.restaurant-signup-copy,.velvet-waitlist-copy'),4,'split');
   add($('.velvet-definition'),'silk','stream');
-  add($('.cosmora-functions')?.parentElement,4,'cosmos',tone,true);
+  if(!$('.kr-passage + .cosmora-details'))add($('.cosmora-functions')?.parentElement,4,'cosmos',tone,true);
   all('.cosmora-functions article').forEach((el,i)=>add(el,[1,7,9][i%3],'feature',tone,true));
-  all('.projects-page-card').forEach((s,i)=>add(s,'silk','glint',['rose','ice','honey'][i%3]));
-  add($('.rx-features>div:first-child'),3,'split','mint');
+
+  if(!$('.kr-passage + .rx-features'))add($('.rx-features>div:first-child'),3,'split','mint');
   add($('.cbb-request-grid'),'sky','city');
   add($('.rx-legal-card,.rx-purchase-copy,.rx-control'),'silk','stream','mint');
   all('.founding-terms-list section:nth-child(4n) > div').forEach(el=>add(el,'silk','divider'));

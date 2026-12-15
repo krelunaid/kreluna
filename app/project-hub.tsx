@@ -1,4 +1,5 @@
 /* eslint-disable @next/next/no-img-element */
+import Intro from "./prisma/intro";
 import type { Metadata } from "next";
 import { cosmoraCopy, cosmoraPath } from './cosmora-content';
 
@@ -54,16 +55,33 @@ export default function ProjectHub({ locale }: { locale: ProjectHubLocale }) {
   ] };
 
   return (
-    <div className="projects-page" lang={t.lang}>
-      <header className="projects-page-header">
-        <a className="projects-page-brand" href={locale === "it" ? "/" : `/${locale}`} aria-label="Kreluna projects"><img src="/kreluna-logo-64.webp" alt="" width="34" height="34" /><span>KRELUNA</span></a>
-        <nav aria-label="Projects navigation"><a href={locale === "it" ? "/" : `/${locale}`}>{t.home}</a><a href={cityBeamPaths[locale]}>CityBeam</a><a className="button button-small button-primary" href={contactHref}>{t.contact}</a></nav>
-      </header>
-      <main>
-        <section className="projects-page-hero"><div className="eyebrow"><i /> {t.eyebrow}</div><h1>{t.headingA}<br /><em>{t.headingB}</em></h1><p>{t.intro}</p></section>
-        <section className="projects-page-grid" aria-label={t.eyebrow}>{projects.map((project, index) => <article className={`projects-page-card project-${project.slug}`} key={project.slug}><img src={project.image} alt="" width="1200" height="760" /><div className="projects-page-card-overlay" /><div className="projects-page-card-copy"><div className="projects-page-card-top"><span>{String(index + 1).padStart(2, "0")}</span><span>{project.status}</span></div><div><p>{project.category}</p><h2>{project.name}</h2><h3>{project.tagline}</h3><a href={project.href}>{t.discover} <span aria-hidden="true">↗</span></a></div></div></article>)}</section>
-      </main>
-      <footer className="projects-page-footer"><span>© 2026 Kreluna</span><span>P. IVA 02114130475 · REA PT-622714</span></footer>
+    <div className="prisma pr-catalogue" id="top" lang={t.lang}>
+      <Intro locale={locale} collection={{items:projects,discover:t.discover}}>
+        <section className="section-shell" id="elenco">
+          <div className="eyebrow"><i /> {t.eyebrow}</div>
+          <h2>{t.headingA} <em>{t.headingB}</em></h2>
+          <p>{t.intro}</p>
+          <section className="projects-page-grid" aria-label={t.eyebrow}>
+            {projects.map((project, index) => (
+              <article className={`projects-page-card project-${project.slug}`} key={project.slug}>
+                <img src={project.image} loading="lazy" alt="" width="1200" height="760" />
+                <div className="projects-page-card-overlay" />
+                <div className="projects-page-card-copy">
+                  <div className="projects-page-card-top">
+                    <span>{String(index + 1).padStart(2, "0")}</span><span>{project.status}</span>
+                  </div>
+                  <div>
+                    <p>{project.category}</p><h2>{project.name}</h2><h3>{project.tagline}</h3>
+                    <a href={project.href}>{t.discover} <span aria-hidden="true">↗</span></a>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </section>
+          <a className="pr-main" href={contactHref}>{t.contact} ↗</a>
+        </section>
+      </Intro>
+      <footer className="projects-page-footer"><a href={locale==="it"?"/":"/"+locale}>{t.home} ↑</a><span>© 2026 Kreluna</span><span>P. IVA 02114130475 · REA PT-622714</span></footer>
       <script id="projects-structured-data" type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />
     </div>
   );

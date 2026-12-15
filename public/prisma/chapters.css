@@ -104,7 +104,7 @@
 .kr-inner #main .section:has(.ka-float)>:is(.grid,.resource-grid,.source-list){clear:both}
 .kr-inner #main .section:has(.ka-aside,.ka-float)::after,.kr-inner .article-section:has(.ka-aside)::after{content:'';display:block;clear:both}
 .kr-inner .ka-city{margin:36px auto 0;height:clamp(138px,13vw,236px);mask-image:linear-gradient(90deg,transparent,#000 12% 88%,transparent)}
-.kr-inner .ka-glint{position:absolute;bottom:0;left:0;z-index:2;opacity:.86;height:46%;mask-image:linear-gradient(90deg,transparent 27%,#000 88%)}
+:is(.kr-inner,.pr-catalogue) .ka-glint{position:absolute;bottom:0;left:0;z-index:2;opacity:.86;height:46%;mask-image:linear-gradient(90deg,transparent 27%,#000 88%)}
 .kr-inner .ka-cosmos{float:right;width:34%;height:clamp(133px,16vw,258px);margin:0 0 26px 4%}
 .kr-inner .cosmora-details>.cosmora-functions{clear:both}
 .kr-inner :is(.velvet-section-heading,.citybeam-section-heading):has(.ka-headline){position:relative;min-height:min(17vw,296px);max-width:100%;padding-right:36%}
@@ -411,4 +411,61 @@ html:has(.pr-story){scroll-padding:0;scroll-behavior:auto;overscroll-behavior-y:
  .pr-story .pr-stage .pr-copy p{margin-top:14px;font-size:1rem}
  .pr-story .pr-stage .pr-actions{margin-top:19px}
  .pr-story .pr-stage .pr-main{min-height:46px}
+}
+
+/* The project collection uses the same camera as the home page.
+   Two transitions separate its three full-screen chapters. */
+.pr-catalogue.pr-story .pr-sequence{height:236vh;height:calc(136svh + 100dvh)}
+.pr-catalogue.pr-story .pr-steps{grid-template-rows:repeat(2,1fr) 100vh;grid-template-rows:repeat(2,1fr) 100dvh}
+.pr-catalogue .pr-stage .pr-copy-in h1,
+.pr-catalogue.pr-story .pr-stage:not([data-scene="0"]) .pr-copy h1{
+ font-size:clamp(2rem,min(7.05vw,12svh),9.2rem);line-height:1;letter-spacing:-.069em;
+ margin-top:.22em;text-wrap:balance
+}
+.pr-catalogue .pr-copy h1 span{display:inline;color:var(--accent)}
+.pr-catalogue .pr-copy .pr-context{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.pr-catalogue .pr-stage .pr-copy p{font:italic 500 clamp(1.7rem,2.7vw,3.8rem)/1.08 var(--serif);color:#f6f3f6;max-width:20em;letter-spacing:-.03em;text-wrap:balance}
+.pr-catalogue .pr-label{letter-spacing:.085em}
+.pr-catalogue .pr-status{display:flex;align-items:center;gap:9px;font-size:.92rem;color:#eeefed}
+.pr-catalogue .pr-status:before{content:'';flex:none;width:7px;aspect-ratio:1;border-radius:50%;background:var(--accent);box-shadow:0 0 12px var(--accent)}
+.pr-catalogue .pr-project-tabs{display:flex;gap:clamp(20px,3vw,60px);margin:auto}
+.pr-project-tabs button{display:flex;align-items:center;gap:10px;font:500 .92rem var(--sans);min-height:44px;white-space:nowrap;opacity:.63}
+.pr-project-tabs button[aria-pressed=true],.pr-project-tabs button:hover{opacity:1;color:var(--accent)}
+.pr-catalogue .pr-stage .pr-bar .pr-scroll{margin-left:0}
+.pr-catalogue #elenco{padding-top:42px}
+.pr-catalogue #elenco>p{max-width:65ch;color:#c0c5be;font-size:1.04rem;line-height:1.52;margin-top:24px}
+.pr-catalogue #elenco>h2{font:500 clamp(2.2rem,4.1vw,5rem)/1.05 var(--sans);letter-spacing:-.045em;margin-top:22px}
+.pr-catalogue #elenco>h2 em{font-family:var(--serif);color:var(--lime)}
+.pr-catalogue .projects-page-grid{padding:0 0 36px}
+.pr-catalogue .projects-page-card-overlay{background:linear-gradient(180deg,#020403a3,transparent 28%,#030805c9 72%,#030805f0)}
+.pr-catalogue .projects-page-card-copy{z-index:3}
+.pr-catalogue .projects-page-footer{align-items:center;gap:18px}
+.pr-catalogue .pr-stage .pr-frame:after{background:linear-gradient(90deg,#050708f7,#06070acd 34%,#06090c17 85%),linear-gradient(0deg,#070908e8,transparent 41%,#04060688)}
+.pr-catalogue .pr-stage .pr-main{gap:12px}
+.pr-catalogue .pr-stage .pr-main span{font-size:1.26em}
+@media(max-width:1120px){
+ .pr-catalogue .pr-stage .pr-bar .pr-scroll{display:none}
+ .pr-catalogue .pr-stage .pr-bar .pr-up{margin-left:auto}
+}
+@media(max-width:860px),(max-aspect-ratio:4/5){
+ .pr-catalogue .pr-stage .pr-project-tabs{display:none}
+}
+@media(max-width:760px),(max-aspect-ratio:4/5){
+ .pr-catalogue .pr-stage .pr-frame:after{background:linear-gradient(0deg,#060908 1%,#08090afd 20%,#08090cbd 43%,#06090c30 74%,#060606b0)}
+ .pr-catalogue .pr-stage .pr-frame{background-position:66% 20%}
+ .pr-catalogue.pr-story .pr-stage:not([data-scene="0"]) .pr-copy h1{font-size:clamp(2rem,min(14.55vw,8.35svh),5.35rem)}
+ .pr-catalogue .pr-stage .pr-actions{gap:16px}
+ .pr-catalogue .pr-stage .pr-status{font-size:.8rem}
+ .pr-catalogue .pr-stage .pr-copy p{font-size:clamp(1.36rem,min(6.6vw,3.36svh),2.25rem);max-width:27em;line-height:1.08;margin-top:10px}
+ .pr-catalogue .pr-stage .pr-label{font-size:.68rem;gap:9px}
+ .pr-catalogue .pr-stage .pr-label:before{width:24px}
+ .pr-catalogue .pr-stage[data-banner] .pr-copy p{font-size:clamp(1.15rem,2.8svh,1.52rem)}
+ .pr-catalogue .pr-stage[data-banner] .pr-copy-in h1{font-size:clamp(2rem,min(13vw,6.6svh),4.3rem)!important}
+ .pr-catalogue .pr-stage .pr-main{flex-shrink:0;gap:8px}
+}
+@media(max-width:370px),(max-height:525px){
+ .pr-catalogue .pr-stage .pr-status{font-size:.73rem;gap:6px;line-height:1.15}
+ .pr-catalogue .pr-stage .pr-actions{gap:12px}
+ .pr-catalogue .pr-stage .pr-actions .pr-main{padding:0 13px;font-size:.8rem}
+ .pr-catalogue .pr-stage .pr-copy p{font-size:1.25rem}
 }
