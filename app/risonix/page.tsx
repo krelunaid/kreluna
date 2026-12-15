@@ -21,7 +21,7 @@ export const metadata: Metadata = {
   },
 };
 
-const accountUrl = chatGPTSignInPath("/risonix/account");
+const accountUrl = new URL(chatGPTSignInPath("/risonix/account"), "https://www.kreluna.it").href;
 
 export default function RisonixPage() {
   const purchase = risonixPurchasePresentation();
@@ -39,7 +39,7 @@ export default function RisonixPage() {
           <h1>La tua musica.<br /><em>Riconosciuta.</em></h1>
           <p>Collega una cartella, fai ascoltare un campione e Risonix confronta l’impronta acustica con il tuo database locale. Nome, punto e percentuale compaiono in pochi istanti.</p>
           <div className="rx-actions">
-            <a className="rx-primary" href="/risonix/acquista">Acquista Risonix <span>→</span></a>
+            <a className="rx-primary" href="https://www.kreluna.it/risonix/acquista">Acquista Risonix <span>→</span></a>
             <a className="rx-secondary" href={accountUrl}>Gestisci la licenza</a>
           </div>
           <small>Risonix 1.0 · {purchase.priceDisplay} · Windows 10/11 64 bit e Mac Apple Silicon · licenza online per un dispositivo</small>

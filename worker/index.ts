@@ -28,6 +28,20 @@ interface ExecutionContext {
 const worker = {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
+    // Accounts, existing quotes, files and checkout belong to the original Site.
+    // Hand the browser to the established host without relaying credentials.
+    if (url.hostname !== "www.kreluna.it" &&
+        (request.method === "GET" || request.method === "HEAD") &&
+        /^\/(?:risonix\/(?:account|acquista|conferma|control)|(?:en\/|es\/|de\/|fr\/)?citybeam\/(?:pratica|gestione|prenota))\/?$/.test(url.pathname)) {
+      const original = new URL("https://www.kreluna.it");
+      original.pathname = url.pathname;
+      original.search = url.search;
+      return new Response(null, {status:302, headers: {
+        Location:original.href, "Cache-Control":"private, no-store",
+        "Referrer-Policy":"no-referrer", "X-Robots-Tag":"noindex, nofollow"
+      }});
+    }
+
 
     if (url.pathname === "/_vinext/image") {
       const allowedWidths = [...DEFAULT_DEVICE_SIZES, ...DEFAULT_IMAGE_SIZES];
