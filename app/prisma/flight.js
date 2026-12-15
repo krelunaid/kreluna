@@ -414,8 +414,9 @@ export function journey(gl,program,geometry,palette){
   const w=gl.drawingBufferWidth,h=gl.drawingBufferHeight,aspect=w/h;
   const f=Math.min(1.42,1.81*Math.sqrt(aspect)),q=ramp(.09,.365,t);
   const r=(t-.09)/.735;
-  const bank=[-.19,.28,-.72,.12,.42,-.49,.18][id]*Math.sin(r*TAU)*Math.sin(r*Math.PI);
-  const swing=Math.sin(r*Math.PI)**2;
+  const stability=small?.66:1;
+  const bank=stability*[-.19,.28,-.72,.12,.42,-.49,.18][id]*Math.sin(r*TAU)*Math.sin(r*Math.PI);
+  const swing=stability*Math.sin(r*Math.PI)**2;
   const cx=[.34,.85,.29,.45,.27,.39,.33][id]*Math.sin(r*TAU+.3)*swing;
   const cy=([.66,.25,.21,.56,.58,.21,.42][id]*Math.cos(r*TAU+.4)-.08)*swing;
   const z=mix(-3.7,30.1,r);

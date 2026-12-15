@@ -14,9 +14,10 @@ export function mount(root,shared){
   const hero=$('.pr-stage'),area=$('.pr-object'),canvas=$('.pr-space'),cursor=$('.pr-cursor');
   const stop=new AbortController(),on=(el,event,cb,options={})=>el.addEventListener(event,cb,{signal:stop.signal,...options});
   const system=matchMedia('(prefers-reduced-motion: reduce)'),fine=matchMedia('(hover:hover) and (pointer:fine)');
+  const touch=matchMedia('(pointer:coarse)').matches;
   const lite=navigator.connection?.saveData || navigator.hardwareConcurrency<5;
   let fx,smoke,frame=0,last=0,clock=1.27,visible=true,bad=0,samples=0;
-  let quality=lite?.52:1,layout,paused=system.matches,failed=false,ready=false;
+  let quality=lite?.52:touch?.78:1,layout,paused=system.matches,failed=false,ready=false;
   let drag=null,dx=0,dy=0,rx=0,ry=0,x=0,y=0,tx=0,ty=0,cx=0,cy=0,active=0,hover=null;
   let position=shared.index,subject=shared.index,burst=0,opening=0,pitch=0,yaw=0,energy=0;
   const chapters=artwork(root,true,0,()=>shared.sound?.sample());
@@ -34,7 +35,9 @@ export function mount(root,shared){
   function size(){
     if(still()||failed||!book.enabled)return;
     const a=canvas.getBoundingClientRect(),b=area.getBoundingClientRect();
-    const dpr=Math.min(devicePixelRatio||1,quality===1?1.8:1.15,Math.sqrt((quality===1?2400000:1090000)/Math.max(1,a.width*a.height)));
+    const low=quality<.55;
+    const pixelBudget=touch?(low?480000:760000):(low?1090000:2400000);
+    const dpr=Math.min(devicePixelRatio||1,low?1.15:touch?1.5:1.8,Math.sqrt(pixelBudget/Math.max(1,a.width*a.height)));
     layout={dpr,x:b.left+b.width/2-a.left,y:b.top+b.height/2-a.top,size:b.width/2,top:a.top,left:a.left};
     const width=Math.max(1,Math.round(a.width*dpr)), height=Math.max(1,Math.round(a.height*dpr));
     if(canvas.width!==width)canvas.width=width;
@@ -66,7 +69,7 @@ export function mount(root,shared){
     frame=0;
     if(document.hidden||still())return;
     if(scrollFrame){cancelAnimationFrame(scrollFrame);paintScroll()}
-    const gap=now-last,dt=last?Math.min(.045,gap/1000):.017;
+    const gap=now-last,dt=last?Math.min(1/30,gap/1000):.017;
     last=now;
     const chase=1-Math.exp(-dt*7),follow=1-Math.exp(-dt*15);
     cx+=(tx-cx)*follow;cy+=(ty-cy)*follow;
@@ -86,16 +89,13 @@ export function mount(root,shared){
       energy+=((shared.sound?.sample()||0)-energy)*follow;
       opening*=Math.exp(-dt*9);
       burst*=Math.exp(-dt*2.7);
-      const gapToPage=book.progress-position;
+      position=book.advance(dt);
       if(subject!==shared.index){subject=shared.index;dx=0;dy=0}
-      if(Math.abs(gapToPage)>1.05||!ready)position=book.progress;
-      else position+=gapToPage*(1-Math.exp(-dt*38));
-      if(Math.abs(position-book.progress)<.00075)position=book.progress;
       const base=Math.floor(position),a=route[base],b=route[Math.min(base+1,route.length-1)];
       const t=position-base;
       const phase=ease(t),swoop=Math.sin(Math.PI*phase);
       const center=ramp(0,.274,t)*(1-ramp(.66,1,t));
-      const travel=t<.6 ? 1+2.65*ramp(.04,.383,t) : ramp(.6,.9,t)*(1+.25*Math.sin((t-.6)*Math.PI*2.5));
+      const travel=t<.54 ? 1+(touch?1.85:2.65)*ramp(.04,.383,t) : ramp(.54,.93,t)*(1+.1*Math.sin((t-.54)*Math.PI/.46));
       const px=ox+size*yaw*.095,py=oy+size*.026*Math.cos(clock*.82);
       const midX=canvas.width/(2*dpr),midY=canvas.height/(2*dpr);
       const turn=[
@@ -113,12 +113,14 @@ export function mount(root,shared){
         ready=true;
         root.classList.remove('pr-wait','pr-static');
         root.classList.add('pr-live');
-        book.update(true);
+        book.update();
       }
-      if(warm===0 && t===0 && base<route.length-1){
+      if(warm>0&&t!==0){clearTimeout(warm);warm=0}
+      if(warm===0 && t===0){
         warm=setTimeout(()=>{
           if(!fx||still()||!book.enabled){warm=0;return}
-          fx.preload(base,route[base+1]);
+          if(base<route.length-1)fx.preload(base,route[base+1]);
+          if(base>0)fx.preload(base-1,route[base-1]);
           warm=-1;
         },140);
       }
@@ -137,7 +139,7 @@ export function mount(root,shared){
   function sizeCanvas(){size();scrollUpdate()}
   function init(){
     if(still()||failed){showPoster();return}
-    try{fx=fx||createScene(canvas,true)}catch{fx=null}
+    try{fx=fx||createScene(canvas,true,touch?96:128)}catch{fx=null}
     if(!fx){failed=true;showPoster();return}
     if(!lite && fine.matches && quality>.55)smoke=smoke||plume($('.pr-mist'));
     sizeCanvas();ready=false;
@@ -147,6 +149,18 @@ export function mount(root,shared){
   function move(e){
     if(still()||failed)return;
     const mouse=e.pointerType==='mouse'&&fine.matches;
+    // Leave vertical swipes entirely to Safari. Only an intentional
+    // horizontal drag on the object should rotate it or emit particles.
+    if(e.pointerType==='touch'){
+      if(!drag||drag.id!==e.pointerId)return;
+      if(drag.pending){
+        const horizontal=Math.abs(e.clientX-drag.px),vertical=Math.abs(e.clientY-drag.py);
+        if(Math.max(horizontal,vertical)<7)return;
+        if(vertical>=horizontal){drag=null;return}
+        drag.pending=false;
+        root.classList.add('pr-hold');burst=.51;
+      }
+    }
     if(!active){cx=x=e.clientX;cy=y=e.clientY}
     tx=e.clientX;ty=e.clientY;active=1;
     if(drag && drag.id===e.pointerId){
@@ -171,7 +185,8 @@ export function mount(root,shared){
   function leave(){active=0;cursor.style.opacity='0';resetHover()}
   on(area,'pointerdown',e=>{
     if(still()||failed||!e.isPrimary||e.button!==0)return;
-    drag={id:e.pointerId,x:dx,y:dy,px:e.clientX,py:e.clientY};
+    drag={id:e.pointerId,x:dx,y:dy,px:e.clientX,py:e.clientY,pending:e.pointerType==='touch'};
+    if(drag.pending)return;
     area.setPointerCapture(e.pointerId);
     root.classList.add('pr-hold');burst=.51;move(e);
   });
