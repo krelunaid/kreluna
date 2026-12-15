@@ -1,8 +1,6 @@
 import {createPlayhead,travelCurve} from './playhead.js';
-import {route} from './story-copy';
 
 const clamp=(v,lo,hi)=>Math.max(lo,Math.min(v,hi));
-const max=route.length-1;
 
 // Native document scrolling tracks the finger. Nothing here owns touchmove,
 // navigation history or links to the original long-form content.
@@ -14,6 +12,7 @@ export function sequence(root,shared,on,still,resize){
  const footer=root.querySelector('footer');
  const copy=hero.querySelector('.pr-copy'),up=hero.querySelector('.pr-up');
  const segments=[...hero.querySelectorAll('.pr-scenes button')];
+ const max=segments.length-1;
  const playhead=createPlayhead(max);
  let target=0;
  let height=0,viewport=0,story=false,disposed=false,syncFrame=0,position=0;
@@ -81,7 +80,7 @@ export function sequence(root,shared,on,still,resize){
     if(disposed)return;
     measure();
     if(story){
-     if(step)go(Number(step[1])-1,true);
+     if(step&&Number(step[1])<=max+1)go(Number(step[1])-1,true);
      else if(hash==='top'||hash==='main-content'||!start)go(0,true);
     }else{
      anchor.scrollIntoView({block:'start',behavior:'instant'});
@@ -126,11 +125,12 @@ export function sequence(root,shared,on,still,resize){
    hero.style.setProperty('--fade',String(fade));
    hero.style.setProperty('--pulse',String(Math.abs(dy)*2));
    frames.forEach((frame,k)=>{
-    const delta=position-k-1;
+    const stop=Number(frame.dataset.stop??(k+1));
+    const delta=position-stop;
     const visibility=Math.max(0,1-Math.abs(delta)*1.16);
-    if(!force&&!visibility&&Math.abs(last-k-1)>=1)return;
+    if(!force&&!visibility&&Math.abs(last-stop)>=1)return;
     if(visibility>0&&!frame.hasAttribute('data-loaded'))frame.dataset.loaded='';
-    frame.style.opacity=String(fixed?Number(k+1===page):visibility);
+    frame.style.opacity=String(fixed?Number(stop===page):visibility);
     frame.style.transform=fixed?'none':'scale('+(1.015+Math.abs(delta)*.74)+')';
    });
    choose(page);

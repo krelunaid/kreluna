@@ -92,6 +92,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   const requestHeaders = await headers();
   const pathname = requestHeaders.get("x-kreluna-pathname") ?? "/";
   const isFront = /^\/(?:en|fr|de|es)?\/?$/.test(pathname);
+  const isCatalogue = /^\/(?:progetti|(?:en|fr|es|de)\/projects)\/?$/.test(pathname);
   const privateCityBeam = /\/citybeam\/(pratica|gestione)(?:\/|$)/.test(pathname);
 
   return (
@@ -111,7 +112,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
             setTimeout(() => delete document.documentElement.dataset.prInit, 1600);
           }
         `}} />}
-        {isFront && <style id="prisma-styles" dangerouslySetInnerHTML={{ __html: prismaStyles }} />}
+        {(isFront||isCatalogue) && <style id="prisma-styles" dangerouslySetInnerHTML={{ __html: prismaStyles }} />}
         <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
         <link rel="stylesheet" href="/prisma/chapters.css"/>
       </head>

@@ -1,3 +1,5 @@
+import {passages,departingMark} from './passages.js';
+import {createPlayhead} from './playhead.js';
 import {artwork} from './artwork.js';
 import {ribbon} from './ribbon.js';
 import {createScene,palette} from './scene.js';
@@ -34,6 +36,7 @@ export function interior(path=location.pathname) {
   const language=document.documentElement.lang.slice(0,2);
   const copy=labels[language]||labels.it;
   const reduce=matchMedia('(prefers-reduced-motion: reduce)'),fine=matchMedia('(hover:hover) and (pointer:fine)');
+  const touch=matchMedia('(pointer:coarse)').matches;
   const lite=navigator.connection?.saveData||navigator.hardwareConcurrency<=4;
   const stop=new AbortController();
   const on=(el,key,fn,opts={})=>el.addEventListener(key,fn,{signal:stop.signal,...opts});
@@ -61,13 +64,16 @@ export function interior(path=location.pathname) {
   const stage=host&&newPart(host,'div','kr-emblem');
   const canvas=stage&&newPart(stage,'canvas','kr-model');
   if(stage){
+    if(host.matches('#main>.hero,.article-hero,.citybeam-copy,.cosmora-intro'))host.prepend(stage);
     stage.style.setProperty('--kr-fallback','url(/prisma/mark-'+sceneId+'.webp)');
   }
   let scene,sound,flow,paused=false,visible=false,raf=0,paint=0,last=0;
+  const camera=createPlayhead(1);
+  const journey=passages($('main'),sceneId,()=>sound?.sample());
   const chapters=artwork(page,false,sceneId,()=>sound?.sample());
   let clock=1.5,energy=0,ux=0,uy=0,px=0,py=0,tx=0,ty=0,cx=0,cy=0,active=false;
   let angle=0,scroll=0,rect,ratio=1,coast=0,drag=null,spin=0,frames=0,slow=0,poor=lite;
-  let magnet,burst=0;
+  let magnet,burst=0,target=0;
   const items=[...document.querySelectorAll('main section, main .card,main .resource-card,main .projects-page-card,main .article-cover,main .cosmora-art,main .citybeam-visual,main .velvet-app-hero,main .cosmora-guide h2')];
   const inView=new Set();
   const clearMagnet=()=>{if(magnet){magnet.style.removeProperty('translate');magnet=null}};
@@ -79,7 +85,9 @@ export function interior(path=location.pathname) {
     meter.style.transform='scaleX('+track+')';
     if(stage){
       rect=stage.getBoundingClientRect();
-      scroll=paused?0:clamp((h*.5-rect.y-rect.height*.5)/h,-.5,.9);
+      // Preserve the initial identity until scrolling starts, then carry
+      // the outgoing form into the first passage of the page.
+      target=clamp(scrollY/Math.max(rect.top+scrollY+rect.height*.68,1));
     }
     const bar=$('.cookie-banner:not([hidden]),.cb-cookie:not([hidden])');
     const space=bar?Math.max(innerHeight-bar.getBoundingClientRect().top+12,18):18;
@@ -100,13 +108,15 @@ export function interior(path=location.pathname) {
     update();
     flow?.reset();
     if(!stage||!scene||paused)return;
-    ratio=Math.min(poor?1.12:1.75,devicePixelRatio||1,Math.sqrt(1500000/Math.max(rect.width*rect.height,1)));
-    canvas.width=Math.round(rect.width*ratio);canvas.height=Math.round(rect.height*ratio);
+    ratio=Math.min(poor?1.12:touch?1.5:1.75,devicePixelRatio||1,Math.sqrt(1500000/Math.max(rect.width*rect.height,1)));
+    const w=Math.round(rect.width*ratio),h=Math.round(rect.height*ratio);
+    if(canvas.width!==w)canvas.width=w;
+    if(canvas.height!==h)canvas.height=h;
     ensure();
   }
   function tick(now){
     raf=0;if(paused||document.hidden)return;
-    const gap=now-last,dt=last?Math.min(.045,gap*.001):.017;
+    const gap=now-last,dt=last?Math.min(1/30,gap*.001):.017;
     last=now;clock+=dt;
     const f=1-Math.exp(-dt*7.7);
     if(coast>0){
@@ -118,9 +128,11 @@ export function interior(path=location.pathname) {
       ux+=(px-ux)*f;uy+=(py-uy)*f;angle+=(spin-angle)*f;
       energy+=((sound?.sample()||0)-energy)*f;
       burst*=Math.exp(-dt*2.7);
-      const size=Math.min(rect.width*.315,rect.height*.424);
-      scene.render({index:sceneId,dpr:ratio,x:rect.width*.5,y:rect.height*(.5+.018*Math.sin(clock)),
-        size:size*(1+scroll*.14+.042*energy),time:clock,scroll,amp:energy,burst,
+      scroll=camera.advance(target,dt);
+      const morph=scroll*scroll*(3-2*scroll);
+      const size=Math.min(rect.width*.338,rect.height*.414);
+      scene.render({index:sceneId,next:departingMark(sceneId),morph,dpr:ratio,x:rect.width*.5,y:rect.height*(.5+.018*Math.sin(clock)),
+        size:size*(1+.2*Math.sin(Math.PI*morph)+.042*energy),time:clock,scroll,amp:energy,burst,
         quality:poor?.48:.88,pointer:[ux,uy,active?1:0],
         turn:[.24+.085*Math.cos(clock*.45)+uy*.1,.38+.16*Math.sin(clock*.39)+ux*.15+scroll*.92+angle,
           -.11+.095*Math.cos(clock*.42)+scroll*.31]});
@@ -132,11 +144,11 @@ export function interior(path=location.pathname) {
   }
   function create(){
     if(!canvas||paused||!visible||scene)return;
-    try{scene=createScene(canvas)}catch{scene=null}
+    try{scene=createScene(canvas,'morph',touch?80:112)}catch{scene=null}
     resize();
   }
   function setPaused(value){
-    paused=value||reduce.matches;chapters.play(!paused);
+    paused=value||reduce.matches;chapters.play(!paused);journey?.play(!paused);
     page.classList.toggle('kr-still',paused);
     pause.setAttribute('aria-label',copy[paused?2:1]);
     pause.title=copy[paused?2:1];
@@ -154,6 +166,15 @@ export function interior(path=location.pathname) {
     const overInput=e.target.closest('input,textarea,select,form,[contenteditable="true"],[role="dialog"],dialog,.kr-dock');
     if(overInput){leave();return}
     const mouse=e.pointerType==='mouse'&&fine.matches;
+    if(e.pointerType==='touch'){
+      if(!drag||drag.id!==e.pointerId)return;
+      if(drag.pending){
+        const dx=Math.abs(e.clientX-drag.x),dy=Math.abs(e.clientY-drag.y);
+        if(Math.max(dx,dy)<7)return;
+        if(dy>=dx){drag=null;return}
+        drag.pending=false;burst=.65;sound?.click();
+      }
+    }
     if(!active){cx=e.clientX;cy=e.clientY}
     active=true;tx=e.clientX;ty=e.clientY;
     if(rect){
@@ -197,7 +218,8 @@ export function interior(path=location.pathname) {
     on(canvas,'webglcontextrestored',create);
     on(stage,'pointerdown',e=>{
       if(paused||!e.isPrimary||e.button!==0)return;
-      drag={id:e.pointerId,x:e.clientX,start:spin};
+      drag={id:e.pointerId,x:e.clientX,y:e.clientY,start:spin,pending:e.pointerType==='touch'};
+      if(drag.pending)return;
       stage.setPointerCapture(e.pointerId);burst=.75;sound?.click();
     });
   }
@@ -232,7 +254,7 @@ export function interior(path=location.pathname) {
   return ()=>{
     stop.abort();consentObserver.disconnect();obs.disconnect();sizeWatcher.disconnect();
     cancelAnimationFrame(raf);cancelAnimationFrame(paint);clearMagnet();
-    scene?.destroy();sound?.close();edges.remove();chapters.dispose();
+    scene?.destroy();sound?.close();edges.remove();chapters.dispose();journey?.dispose();
     for(const el of [stage,controls,focus,mist,meter])el?.remove();
     page.classList.remove('kr-inner','kr-still');delete page.dataset.kr;
     items.forEach(n=>{n.classList.remove('kr-seen');n.style.removeProperty('--kr-progress')});

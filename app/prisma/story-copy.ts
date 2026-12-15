@@ -1,3 +1,6 @@
+// Shape IDs follow the product order in the project catalogue.
+// Flights lead into CityBeam's avenue and Velvet Table's dining room.
+export const catalogue={marks:[2,1,3],flights:[0,2]};
 export const route=[0,1,2,3,7,6,5,4];
 export const captions={
  it:{

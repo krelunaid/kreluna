@@ -1,5 +1,5 @@
 import {sequence} from './sequence.js';
-import {route} from './story-copy';
+import {route as homeRoute,catalogue} from './story-copy';
 import {artwork} from './artwork.js';
 import {ribbon} from './ribbon.js';
 import {createScene,palette} from './scene.js';
@@ -10,6 +10,9 @@ const ease=t=>t*t*(3-2*t);
 const ramp=(a,b,t)=>ease(clamp((t-a)/(b-a)));
 export function mount(root,shared){
   const $=s=>root.querySelector(s);
+  const projects=root.classList.contains('pr-catalogue');
+  const route=projects?catalogue.marks:homeRoute;
+  const flightId=i=>projects?(catalogue.flights[i]??-1):i;
   const edges=ribbon(root,true);
   const hero=$('.pr-stage'),area=$('.pr-object'),canvas=$('.pr-space'),cursor=$('.pr-cursor');
   const stop=new AbortController(),on=(el,event,cb,options={})=>el.addEventListener(event,cb,{signal:stop.signal,...options});
@@ -104,7 +107,7 @@ export function mount(root,shared){
         -.19+.112*Math.sin(clock*.36-1.22)-.20*swoop+.32*opening
       ];
       fx.render({
-        id:base,t,index:a,next:b,morph:phase,x:px+(midX-px)*center,y:py+(midY-py)*center,
+        id:flightId(base),t,index:a,next:b,morph:phase,x:px+(midX-px)*center,y:py+(midY-py)*center,
         time:clock,amp:energy,opening:opening+swoop*.24+burst*.49,dpr,quality,turn,
         size:size*travel*(1-opening*.21+energy*.044),scroll:position*.4,
         pointer:[u,v,active],burst:burst+swoop*.85
@@ -119,8 +122,8 @@ export function mount(root,shared){
       if(warm===0 && t===0){
         warm=setTimeout(()=>{
           if(!fx||still()||!book.enabled){warm=0;return}
-          if(base<route.length-1)fx.preload(base,route[base+1]);
-          if(base>0)fx.preload(base-1,route[base-1]);
+          if(base<route.length-1)fx.preload(flightId(base),route[base+1]);
+          if(base>0)fx.preload(flightId(base-1),route[base-1]);
           warm=-1;
         },140);
       }
