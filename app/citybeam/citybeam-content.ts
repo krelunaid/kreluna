@@ -3,7 +3,7 @@ export const cityBeamContent = {
     lang: 'it-IT', title: 'CityBeam | La tua storia a Times Square', description: 'Immagina il tuo brand a Times Square. Scopri lo schermo NY-D020 nelle foto reali e racconta a CityBeam la tua idea per una proposta su misura.',
     navHome: 'Home', navHow: 'Il percorso', navFor: 'Le formule', navContact: 'Parliamone', kicker: 'CityBeam by Kreluna · New York', h1a: 'La tua storia.', h1b: 'A Times Square.', h1c: '',
     intro: 'Un lancio, un progetto, un momento che conta. Immagina il tuo messaggio nel cuore di New York: partiamo dalla tua idea per costruire una proposta con un referente Kreluna.', info: 'Raccontaci la tua idea', discover: 'Guarda lo schermo', micro: 'Una prima richiesta, senza impegno.',
-    destination: 'Lo schermo al centro del progetto', disclosure: 'CityBeam è in fase di avvio. Le richieste sono esplorative: accordi commerciali, disponibilità e contenuti richiedono conferma del gestore. Non si effettuano prenotazioni o pagamenti online.',
+    destination: 'Lo schermo al centro del progetto', disclosure: 'Richiedi informazioni per la tua campagna. Il gestore conferma disponibilità, contenuti e condizioni commerciali. La richiesta non comporta prenotazioni o pagamenti online.',
     facts: ['1530 Broadway', 'Display NY-D020', 'Fotografie reali'],
     whyKicker: 'Il valore di CityBeam', whyTitle: 'Una grande idea. Un interlocutore vicino.',
     benefits: [['Uno schermo preciso', 'Vedi il display, la strada e il contesto reale prima di valutare la tua campagna.'], ['Una persona con cui parlarne', 'Kreluna ti aiuta a definire obiettivo, periodo e contenuto della richiesta.'], ['Una proposta comprensibile', 'Disponibilità, prezzo, servizi inclusi e condizioni da chiarire prima di decidere.']],

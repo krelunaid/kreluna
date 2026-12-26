@@ -82,16 +82,12 @@ export default function Home() {
           <div className="eyebrow"><i /> Kreluna Software</div>
           <h2 id="software-bridge-title">Un sito, un’app o un software<br /><em>costruito intorno al tuo lavoro.</em></h2>
           <p>
-            Per attività, professionisti e imprese realizziamo siti web, e-commerce, app e
-            gestionali su misura. Servizi, prezzi di partenza, demo e metodo sono raccolti
-            nel sito Kreluna Software.
+            Kreluna Software sviluppa e-commerce, app e gestionali su misura per le imprese
+            della Valdinievole. Scopri i siti web 3D e le app pubblicate su Google Play.
           </p>
           <p className="software-bridge-proof">
-            <strong>Una prova concreta:</strong> il sito che stai visitando è un progetto interno
-            reale, progettato e sviluppato da Kreluna Software.{' '}
-            <a href="https://software.kreluna.it/montecatini-terme/siti-web/">
-              Scopri come realizziamo siti web a Montecatini Terme
-            </a>
+            Anche questo sito è un progetto di Kreluna Software.{' '}
+            <a href="https://software.kreluna.it/">Realizzazione siti web a Montecatini Terme</a>
           </p>
           <div className="software-bridge-actions">
             <a className="button button-primary" href="https://software.kreluna.it/">Scopri Kreluna Software</a>
@@ -99,8 +95,8 @@ export default function Home() {
           </div>
         </div>
         <div className="software-bridge-services" aria-label="Servizi Kreluna Software">
-          <a href="https://software.kreluna.it/montecatini-terme/siti-web/"><span>01</span><strong>Siti web a Montecatini Terme</strong><small>Identità, contenuti, contatti e vendita online.</small></a>
-          <a href="https://software.kreluna.it/servizi/sviluppo-app/"><span>02</span><strong>App iOS, Android e web</strong><small>Prenotazioni, servizi e percorsi digitali.</small></a>
+          <a href="https://software.kreluna.it/realizzazione-siti-web/"><span>01</span><strong>Siti web ed e-commerce</strong><small>Identità, contenuti, contatti e vendita online.</small></a>
+          <a href="https://software.kreluna.it/sviluppo-app-e-gestionali/"><span>02</span><strong>App iOS, Android e web</strong><small>Prenotazioni, servizi e percorsi digitali.</small></a>
           <a href="https://software.kreluna.it/servizi/software-su-misura/"><span>03</span><strong>Software su misura</strong><small>Processi, ruoli e dati riuniti in uno strumento chiaro.</small></a>
         </div>
       </section>
@@ -197,7 +193,7 @@ export default function Home() {
           <div className="home-faq">
             <h3>Domande frequenti</h3>
             <details><summary>Che cos’è Kreluna?</summary><p>Kreluna è un ecosistema digitale italiano dedicato ad AI, automazione ed esperienze digitali.</p></details>
-            <details><summary>I prodotti sono già acquistabili?</summary><p>Non viene dichiarata una disponibilità generale. Accesso, funzioni, integrazioni e condizioni vengono confermati per ogni richiesta.</p></details>
+            <details><summary>Dove posso provare le app?</summary><p>Trovi Riparo, Cosmora e Nook su <a href="https://play.google.com/store/apps/developer?id=Kreluna+Software">Google Play</a>. Per un progetto su misura, <a href="https://software.kreluna.it/#contatti">parla con Andrea</a> e chiedi un preventivo gratuito.</p></details>
             <details><summary>Kreluna sostituisce software o professionisti?</summary><p>No in modo automatico. Il ruolo proposto è preparare e collegare il lavoro mantenendo sistemi ufficiali, responsabilità e approvazioni sotto controllo umano.</p></details>
             <details><summary>Posso inviare documenti per una valutazione?</summary><p>Nel primo contatto no: descrivi il contesto senza allegare dati personali, credenziali o documenti riservati. Un eventuale campione viene concordato dopo aver definito il perimetro.</p></details>
           </div>

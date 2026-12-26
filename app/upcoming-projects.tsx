@@ -3,7 +3,7 @@ import { CosmoraFeature } from './cosmora-content';
 import { guideLabels, guidePath } from './cosmora-guide';
 export type ProjectLocale = 'it' | 'en' | 'fr' | 'es' | 'de';
 const copy = {
-  it: ['Progetti in arrivo.', 'Idee che stanno prendendo forma.', 'Pre-lancio', 'In sviluppo', 'Il tuo momento sui grandi schermi.', 'La serata giusta, a partire dall’atmosfera.', 'Scopri il progetto', 'Tutti i progetti'],
+  it: ['Progetti Kreluna.', 'Dagli eventi alla ristorazione.', 'Su richiesta', 'Anteprima', 'Il tuo momento sui grandi schermi.', 'La serata giusta, a partire dall’atmosfera.', 'Scopri il progetto', 'Tutti i progetti'],
   en: ['Coming soon.', 'Ideas taking shape.', 'Pre-launch', 'In development', 'Your moment on the big screens.', 'The right evening starts with the atmosphere.', 'Explore the project', 'All projects'],
   fr: ['Projets à venir.', 'Des idées qui prennent forme.', 'Pré-lancement', 'En développement', 'Votre moment sur les grands écrans.', 'La bonne soirée commence par l’ambiance.', 'Découvrir le projet', 'Tous les projets'],
   es: ['Próximos proyectos.', 'Ideas que van tomando forma.', 'Prelanzamiento', 'En desarrollo', 'Tu momento en las grandes pantallas.', 'La velada ideal empieza por el ambiente.', 'Descubrir el proyecto', 'Todos los proyectos'],
