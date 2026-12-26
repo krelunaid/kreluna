@@ -5,7 +5,7 @@ export const words={
     services:'Cosa facciamo',projects:'Progetti',company:'Azienda',companyUrl:'/azienda',talk:'Parliamone',contact:'/contatti',all:'Tutti i progetti',
     explore:'Esplora i progetti',more:'Scopri',scroll:'Scorri per esplorare',spin:'Trascina per ruotare',rotate:'Ruota il modello 3D con le frecce o premi Invio',pause:'Ferma animazioni',resume:'Riprendi animazioni',sound:'Audio',menu:'Menu',close:'Chiudi',skip:'Vai al contenuto',lang:'Lingua',
     titles:[['La tua storia a','Times Square.'],['Il cosplay,','insieme.'],['Una serata,','un’atmosfera.']],
-    tags:['CityBeam · Pre-lancio','Cosmora · In sviluppo','Velvet Table · In sviluppo'],
+    tags:['CityBeam · Pre-lancio','Cosmora · Google Play','Velvet Table · Anteprima'],
     text:['Immagina il tuo lancio sul grande schermo di 1530 Broadway, a New York. Le richieste sono esplorative.','Un progetto per chi crea costumi, colleziona e incontra la propria community alle fiere.','Un modo per scegliere il ristorante partendo dall’occasione, dal tavolo e dall’atmosfera che cerchi.']
   },
   en:{

@@ -29,7 +29,7 @@ export default function MarketplaceClient() {
 
       <section className="marketplace-hero">
         <div><span className="marketplace-kicker">Marketplace Kreluna · {products.length} prodotti</span><h1>Tutto ciò che<br /><em>stiamo costruendo.</em></h1></div>
-        <p>App, software e nuove esperienze digitali raccolti in un catalogo progettato per crescere. Cerca un prodotto, scegli una categoria e scopri cosa è già disponibile o in sviluppo.</p>
+        <p>App, software e nuove esperienze digitali raccolti in un catalogo progettato per crescere. Cerca un prodotto, scegli una categoria e scopri le app disponibili e le anteprime.</p>
       </section>
 
       <section className="marketplace-toolbar" aria-label="Filtri del Marketplace">
