@@ -469,3 +469,24 @@ html:has(.pr-story){scroll-padding:0;scroll-behavior:auto;overscroll-behavior-y:
  .pr-catalogue .pr-stage .pr-actions .pr-main{padding:0 13px;font-size:.8rem}
  .pr-catalogue .pr-stage .pr-copy p{font-size:1.25rem}
 }
+
+/* Marchio della divisione Software nei menu e nella sezione dedicata. */
+nav a[href="https://software.kreluna.it/"]::before,
+.footer-column a[href="https://software.kreluna.it/"]::before,
+.software-bridge .software-bridge-copy > .eyebrow i {
+  content: "";
+  display: inline-block;
+  flex: none;
+  width: 1.25em;
+  height: 1.25em;
+  margin-inline-end: .38em;
+  vertical-align: -.26em;
+  border-radius: 0;
+  box-shadow: none;
+  background: url("/assets/kreluna-software.svg") center / contain no-repeat;
+}
+.software-bridge .software-bridge-copy > .eyebrow i {
+  width: 30px;
+  height: 30px;
+  margin-inline-end: 0;
+}
